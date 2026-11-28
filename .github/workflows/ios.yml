@@ -90,8 +90,12 @@ jobs:
             if ! "$@" > "build/logs/$name.log" 2>&1; then
               tail -n 60 "build/logs/$name.log"
               echo "::endgroup::"
-              msg=$(tail -n 40 "build/logs/$name.log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-              echo "::error title=$name failed::$msg"
+              # Annotations are cut at about 1 KB, so one per line, noise
+              # (Go module downloads, progress) left out, last 10 lines.
+              grep -v -E '^go: (downloading|extracting|finding)|^\s*$' "build/logs/$name.log" \
+                | tail -n 10 | while IFS= read -r line; do
+                  echo "::error title=$name::$(printf '%s' "$line" | sed 's/%/%25/g' | cut -c1-900)"
+                done
               exit 1
             fi
             tail -n 5 "build/logs/$name.log"
