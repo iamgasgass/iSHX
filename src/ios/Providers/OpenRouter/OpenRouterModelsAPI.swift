@@ -50,7 +50,7 @@ enum OpenRouterModelsAPI {
         var request = URLRequest(url: URL(string: URLBuilding.join(baseURL, path))!)
         request.httpMethod = "GET"
         request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.setValue("https://github.com/OpenMinis/OpenMinis", forHTTPHeaderField: "HTTP-Referer")
+        request.setValue("https://github.com/iamgasgass/iSHX", forHTTPHeaderField: "HTTP-Referer")
         request.setValue("iSHX App", forHTTPHeaderField: "X-Title")
         logger.info("Fetching OpenRouter models \(path)")
 

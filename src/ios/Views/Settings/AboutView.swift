@@ -73,7 +73,7 @@ struct AboutView: View {
             // MARK: - Project Info
             Section {
                 VStack(spacing: 8) {
-                    if let icon = UIImage(named: "AppIcon60x60") ?? UIImage(named: "AppIcon") {
+                    if let icon = UIImage(named: "ISHXLogo") ?? UIImage(named: "AppIcon60x60") {
                         Image(uiImage: icon)
                             .resizable()
                             .frame(width: 80, height: 80)
@@ -103,47 +103,51 @@ struct AboutView: View {
                     Text("iSHX is Your Fully Local, Fully Private On-Device Agent.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                    Text("A fork of Open Minis (GPLv3). Not affiliated with it.")
+                        .font(.caption)
+                        .foregroundStyle(.tertiary)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .listRowBackground(Color.clear)
             }
 
-            // MARK: - Links
+            // MARK: - Links (iSHX's own; Open Minis under Credits)
             Section("Links") {
-                Link(destination: URL(string: "https://github.com/OpenMinis")!) {
-                    Label {
-                        HStack {
-                            Text("GitHub Repository")
-                                .foregroundStyle(Color(UIColor.label))
-                            Spacer()
-                            Image(systemName: "arrow.up.right.square")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "link.circle.fill")
-                    }
-                }
-                Link(destination: URL(string: "https://github.com/OpenMinis/OpenMinis/issues")!) {
-                    Label {
-                        HStack {
-                            Text("Report an Issue")
-                                .foregroundStyle(Color(UIColor.label))
-                            Spacer()
-                            Image(systemName: "arrow.up.right.square")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    } icon: {
-                        Image(systemName: "exclamationmark.circle.fill")
-                    }
-                }
+                aboutLink("Website", systemImage: "globe", "https://iamgasgass.github.io/iSHX/")
+                aboutLink("GitHub Repository", systemImage: "link.circle.fill", "https://github.com/iamgasgass/iSHX")
+                aboutLink("Install & Help", systemImage: "questionmark.circle.fill", "https://iamgasgass.github.io/iSHX/help.html")
+                aboutLink("Report an Issue", systemImage: "exclamationmark.circle.fill", "https://github.com/iamgasgass/iSHX/issues")
+                aboutLink("Latest Build", systemImage: "arrow.down.circle.fill", "https://github.com/iamgasgass/iSHX/releases/tag/nightly")
+            }
+
+            Section("Credits") {
+                aboutLink("iLoader X", systemImage: "shippingbox.circle.fill", "https://github.com/iamgasgass/iLoaderX")
+                aboutLink("Open Minis", systemImage: "arrow.triangle.branch", "https://github.com/OpenMinis/OpenMinis")
+                aboutLink("siboot", systemImage: "iphone.circle.fill", "https://github.com/FrizzleM/siboot")
+                aboutLink("Licenses", systemImage: "doc.text.fill", "https://github.com/iamgasgass/iSHX/blob/main/THIRD_PARTY_LICENSES.md")
             }
         }
         }
         .ishxScreen()
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func aboutLink(_ title: LocalizedStringKey, systemImage: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Label {
+                HStack {
+                    Text(title)
+                        .foregroundStyle(Color(UIColor.label))
+                    Spacer()
+                    Image(systemName: "arrow.up.right.square")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            } icon: {
+                Image(systemName: systemImage)
+            }
+        }
     }
 }

@@ -46,8 +46,8 @@ extension ContentView {
         return VStack(spacing: 22) {
             Spacer()
             // iSHX: the same hero as the top of the home list and the website:
-            // icon, "iSHX." and the animated Terminal window.
-            ISHXHomeHero(subtitle: "Welcome to iSHX. Your first On-Device Agent is almost ready.") {
+            // icon, "Welcome to iSHX" and the animated Terminal window.
+            ISHXHomeHero {
                 showTerminal = true
             }
             .padding(.horizontal, 8)

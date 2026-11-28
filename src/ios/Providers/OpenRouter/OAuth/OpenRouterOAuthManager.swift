@@ -128,7 +128,7 @@ final class OpenRouterOAuthManager: NSObject, ObservableObject {
         var request = URLRequest(url: URL(string: keysURL)!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("https://github.com/OpenMinis/OpenMinis", forHTTPHeaderField: "HTTP-Referer")
+        request.setValue("https://github.com/iamgasgass/iSHX", forHTTPHeaderField: "HTTP-Referer")
         request.setValue("iSHX App", forHTTPHeaderField: "X-Title")
 
         let jsonData = try JSONSerialization.data(withJSONObject: body)

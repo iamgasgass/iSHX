@@ -564,14 +564,14 @@ struct SettingsSheet: View {
         Screenshot (optional): Please attach a screenshot if relevant.
         """
 
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = "dev@openminis.app"
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: "iSHX Feedback"),
+        // iSHX has no mailbox: feedback goes to its GitHub issues, never to
+        // Open Minis's developers.
+        var components = URLComponents(string: "https://github.com/iamgasgass/iSHX/issues/new")
+        components?.queryItems = [
+            URLQueryItem(name: "title", value: "[Feedback] "),
             URLQueryItem(name: "body", value: body),
         ]
-        return components.url
+        return components?.url
     }
 
     /// Build the GitHub Issue URL with a bilingual bug-report template
@@ -619,7 +619,7 @@ struct SettingsSheet: View {
 
         """
 
-        var components = URLComponents(string: "https://github.com/OpenMinis/OpenMinis/issues/new")
+        var components = URLComponents(string: "https://github.com/iamgasgass/iSHX/issues/new")
         components?.queryItems = [
             URLQueryItem(name: "template", value: "bug_report.md"),
             URLQueryItem(name: "title", value: "[Bug] "),
