@@ -54,7 +54,10 @@ jobs:
 
       - name: Tools
         run: |
-          brew install ninja llvm libarchive pkg-config go
+          brew install ninja llvm lld libarchive pkg-config go
+          # Homebrew LLVM 20+ ships the lld linker as its own formula; the iSH
+          # VDSO links with -fuse-ld=lld.
+          ld.lld --version
           pip3 install --break-system-packages meson || pip3 install meson
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
 
