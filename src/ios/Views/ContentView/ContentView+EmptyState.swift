@@ -45,28 +45,12 @@ extension ContentView {
 
         return VStack(spacing: 22) {
             Spacer()
-            // App icon / hero: iSHX's own icon, as iLoader X shows its own.
-            Image("ISHXLogo")
-                .resizable()
-                .interpolation(.high)
-                .frame(width: 88, height: 88)
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
-                .padding(.bottom, 4)
-
-            VStack(spacing: 8) {
-                Text("Welcome to iSHX")
-                    .font(.title2.bold())
-                Text("Your first On-Device Agent is almost ready.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+            // iSHX: the same hero as the top of the home list and the website:
+            // icon, "iSHX." and the animated Terminal window.
+            ISHXHomeHero(subtitle: "Welcome to iSHX. Your first On-Device Agent is almost ready.") {
+                showTerminal = true
             }
-
-            // iSHX: the shell, one tap away, as a macOS Terminal window.
-            ISHXTerminalWindowCard { showTerminal = true }
-                .padding(.horizontal, 8)
-                .frame(maxWidth: 400)
+            .padding(.horizontal, 8)
 
             // Setup steps
             VStack(spacing: 16) {

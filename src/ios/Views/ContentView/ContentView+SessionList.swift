@@ -224,6 +224,18 @@ extension ContentView {
             #if DEBUG
             let _ = SidebarIdentityTracer.note(groups, site: "sidebar")
             #endif
+            // iSHX: the hero (icon, "iSHX.", the Terminal window) heads the
+            // home list and scrolls away with it. With no chats the empty
+            // state shows it instead.
+            if !groups.isEmpty, !isSelecting, !isSearching {
+                Section {
+                    ISHXHomeHero { showTerminal = true }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 14, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .modifier(SelectionDisabledIfAvailable())
+                }
+            }
             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                 Section {
                     // Folder card as the section's FIRST ROW, not its header:
@@ -326,6 +338,18 @@ extension ContentView {
             #if DEBUG
             let _ = SidebarIdentityTracer.note(groups, site: "selection")
             #endif
+            // iSHX: the hero (icon, "iSHX.", the Terminal window) heads the
+            // home list and scrolls away with it. With no chats the empty
+            // state shows it instead.
+            if !groups.isEmpty, !isSelecting, !isSearching {
+                Section {
+                    ISHXHomeHero { showTerminal = true }
+                        .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 14, trailing: 16))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                        .modifier(SelectionDisabledIfAvailable())
+                }
+            }
             ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
                 Section {
                     // Folder card as first row — see the sidebar list's
