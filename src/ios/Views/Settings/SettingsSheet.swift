@@ -237,7 +237,10 @@ struct SettingsSheet: View {
                                 .background(.orange, in: Circle())
                         }
                     }
-                    if #available(iOS 17.0, *) {
+                    // iSHX: iCloud needs a paid Apple developer account. A
+                    // free-account install has no CloudKit entitlement, and
+                    // touching CloudKit without one ends the app.
+                    if #available(iOS 17.0, *), ISHXCapabilities.iCloud {
                         NavigationLink {
                             // v2 is the default sync engine; legacy v1
                             // settings page is unreachable from here.
@@ -328,7 +331,7 @@ struct SettingsSheet: View {
                         AboutView()
                     } label: {
                         Label {
-                            Text("About Minis")
+                            Text("About iSHX")
                         } icon: {
                             Image(systemName: "info")
                                 .font(.system(size: 9))
@@ -563,7 +566,7 @@ struct SettingsSheet: View {
         components.scheme = "mailto"
         components.path = "dev@openminis.app"
         components.queryItems = [
-            URLQueryItem(name: "subject", value: "Minis Feedback"),
+            URLQueryItem(name: "subject", value: "iSHX Feedback"),
             URLQueryItem(name: "body", value: body),
         ]
         return components.url

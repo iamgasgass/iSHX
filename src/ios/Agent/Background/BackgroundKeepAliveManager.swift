@@ -2345,7 +2345,7 @@ extension BackgroundKeepAliveManager {
     enum ContinuedMode: String { case off, preferred, fallback }
 
     static let continuedModeKey = "bka.continuedProcessingMode"
-    static let continuedIdPrefix = "com.openminis.app.continued."
+    static let continuedIdPrefix = "com.iamgasgass.ishx.continued."
 
     /// The settings switch wins: off (the default) means never. When it is on,
     /// a DEBUG override (bka.continuedProcessingMode) may pick another mode;
@@ -2427,7 +2427,7 @@ extension BackgroundKeepAliveManager {
     private func continuedCardText() -> (title: String, subtitle: String) {
         let tracker = SessionActivityTracker.shared
         let n = max(1, tracker.busySessions.count)
-        let title = AppLocalized("Minis is Processing…")
+        let title = AppLocalized("iSHX is Processing…")
         if liveActivityPrivacyMode {
             // Kept short: the card truncates long subtitles (seen on device).
             let subtitle = n == 1

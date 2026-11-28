@@ -304,7 +304,7 @@ enum MCPOAuthDiscovery {
         }
         let body: [String: Any] = [
             "redirect_uris": [redirectURI],
-            "client_name": "Minis",
+            "client_name": "iSHX",
             "grant_types": ["authorization_code", "refresh_token"],
             "response_types": ["code"],
             "token_endpoint_auth_method": "none",

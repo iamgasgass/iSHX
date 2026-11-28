@@ -30,7 +30,7 @@
 static NSString *const TOOL_NAME = @"minis-scheduled";
 
 static NSString *const HELP_TEXT =
-    @"minis-scheduled - Schedule prompts to run later in Minis (best effort while the app is alive)\n"
+    @"minis-scheduled - Schedule prompts to run later in iSHX (best effort while the app is alive)\n"
      "\n"
      "USAGE:\n"
      "  minis-scheduled list\n"
@@ -77,7 +77,7 @@ static NSString *const HELP_TEXT =
      "another chat, a new chat, a rerun, a helper). Check it; if it is not what the user asked for,\n"
      "`delete --id` and create again with the right --target.\n"
      "\n"
-     "IMPORTANT: timers live in the app process only. If Minis is killed by the system the timer is\n"
+     "IMPORTANT: timers live in the app process only. If iSHX is killed by the system the timer is\n"
      "gone; a reminder notification registered at creation is the only thing that survives, and it\n"
      "says the task was DUE, not that it ran. For guaranteed background execution use an Apple\n"
      "Shortcuts automation instead.\n"

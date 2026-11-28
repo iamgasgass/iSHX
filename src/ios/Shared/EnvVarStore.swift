@@ -124,7 +124,7 @@ final class EnvVarStore: ObservableObject {
     @Published private(set) var stateBook = EnvVarStateBook()
 
     private let fileURL: URL
-    nonisolated private static let keychainService = "com.openminis.app.envvar"
+    nonisolated private static let keychainService = "com.iamgasgass.ishx.envvar"
 
     /// [T-envvar-disable] env-vars-state.json, beside env-vars.json.
     nonisolated static var stateFileURL: URL {
@@ -507,7 +507,7 @@ final class EnvVarStore: ObservableObject {
                 return String(format: AppLocalized("The text is too long to save (%lld KB). The limit is 32 KB."),
                               Int64((bytes + 1023) / 1024))
             case .storageFailed:
-                return AppLocalized("Minis could not save the variable to the Keychain. Try again after unlocking your device.")
+                return AppLocalized("iSHX could not save the variable to the Keychain. Try again after unlocking your device.")
             }
         }
     }
@@ -535,7 +535,7 @@ final class EnvVarStore: ObservableObject {
             logger.info("[ShortcutEnvVar] updated \(key) (\(bytes) bytes)")
             return (key, false)
         }
-        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to Minis”."))
+        let entry = EnvVarEntry(key: key, note: AppLocalized("Saved by the Shortcuts action “Save Environment Variable to iSHX”."))
         entries.append(entry)
         saveEntries()
         markEntryDirty(entryId: entry.id, operation: "upsert")

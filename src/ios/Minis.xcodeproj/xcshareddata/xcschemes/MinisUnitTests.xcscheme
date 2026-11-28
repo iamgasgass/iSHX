@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   [T-ios-unit-test-infra] Unit tests only. MinisTests runs inside MinisTestHost
-  (com.openminis.MinisTestHost, no entitlements), never inside Minis.app.
+  (com.iamgasgass.ishx.testhost, no entitlements), never inside Minis.app.
   Minis is built as a dependency only, for Minis.debug.dylib; nothing launches it.
   Run through scripts/ios-unit-tests.sh, which checks the host before running.
 -->

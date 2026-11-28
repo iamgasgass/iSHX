@@ -578,7 +578,7 @@ actor ProviderConfigDB {
         let existingAgentLoop = preserveLocalOnlyStateIfEmpty ? agentLoopRowCount() : 0
         let preserveAgentLoop = preserveLocalOnlyStateIfEmpty && incomingAgentLoop == 0 && existingAgentLoop > 0
         if preserveAgentLoop {
-            logger.warning("[v3] bulkReplace PRESERVING agent-loop ids: incoming=0 existing=\(existingAgentLoop) — refusing to erase the user's selection (OpenMinis#98 defect 2)")
+            logger.warning("[v3] bulkReplace PRESERVING agent-loop ids: incoming=0 existing=\(existingAgentLoop) — refusing to erase the user's selection (iSHX#98 defect 2)")
         } else {
             Self.exec(db: db, "DELETE FROM provider_agent_loop_ids")
         }

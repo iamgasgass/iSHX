@@ -1,3 +1,106 @@
+# iSHX
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![iSHX iOS](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml/badge.svg)](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml)
+
+**iSHX** è un fork di [Open Minis](https://github.com/OpenMinis/OpenMinis) (GPLv3)
+rinominato e preparato per una cosa precisa: **installare [iLoader X](https://github.com/iamgasgass/iLoaderX)
+sull'iPhone senza computer, con una sola app**, invece di rootshell + Open Minis.
+
+Tutto quello che fa Open Minis resta (agente AI, shell Linux Alpine, offload nativi);
+in più iSHX ha:
+
+| | |
+|---|---|
+| **`minis-bonjour`** | Bonjour per la shell, secondo la specifica [`src/shared/cli/bonjour.md`](src/shared/cli/bonjour.md). È ciò che permette a siboot di abbinare l'iPhone con se stesso **dentro iSHX** (il codice pubblico di Open Minis, fermo alla 1.15, non lo contiene: è arrivato con la 1.16). |
+| **Programmi `*.wasm` come in rootshell** | `./programma.wasm` gira con un runtime WASI compatibile con l'ABI di rootshell (`rootshell_socket_*`, `rootshell_terminal_*`). Gli annunci mDNS diventano servizi Bonjour pubblicati dall'app, le notifiche OSC 777 diventano notifiche iOS, OSC 52 copia negli appunti. |
+| **`ifconfig`** | Interfacce e indirizzi del dispositivo nel formato BSD di macOS/rootshell, così `ifconfig en0 > ifconfig.txt` funziona. |
+| **Account Apple gratuito** | `iSHX.ipa` chiede solo l'App Group e non ha estensioni (1 solo App ID). iCloud si spegne da solo se la firma non lo concede, invece di far chiudere l'app. |
+
+Bundle ID `com.iamgasgass.ishx` · schema URL `ishx://` · iOS 16+ (l'abbinamento sul dispositivo richiede iOS 27).
+
+## Installare iLoader X con iSHX
+
+Servono: **iOS 27 o successivo**, **Wi‑Fi**, **Modalità sviluppatore attiva**,
+[LocalDevVPN](https://apps.apple.com/app/id6755608044) (App Store) e iSHX installata.
+
+### Metodo A — solo siboot (consigliato)
+
+Collega LocalDevVPN, apri il terminale di iSHX ed esegui (una riga):
+
+```sh
+wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
+```
+
+siboot usa `minis-bonjour` per comparire in **Impostazioni › Privacy e sicurezza ›
+Modalità sviluppatore › Pair with siboot**: toccalo, inserisci il codice del telefono e il
+codice a 6 cifre, torna in iSHX, poi email, password e codice dell'account Apple.
+
+### Metodo B — gli stessi comandi di rootshell
+
+In iSHX, nel terminale, una riga alla volta:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/bin/siboot-pair.wasm
+ifconfig en0 > ifconfig.txt
+./siboot-pair.wasm
+```
+
+Il 26/11/2026 `siboot-pair.wasm` è stato tolto da FrizzleM/siboot, quindi il `curl`
+risponde 404: non importa, **iSHX ne contiene una copia** (0.4.0, MIT) e
+`./siboot-pair.wasm` parte lo stesso. Poi Impostazioni › Privacy e sicurezza ›
+Modalità sviluppatore › **Pair with siboot**, codice del telefono e codice mostrato
+(arriva anche come notifica). Lascia iSHX aperta: si tiene attiva da sola in background.
+
+Finito l'abbinamento, iSHX non fa il "passaggio a Open Minis" (siboot è nella stessa
+app) e ti stampa il comando successivo:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --pairing-file "$PWD/rp_pairing_file.plist" --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
+```
+
+## Installare iSHX
+
+iSHX non è sull'App Store, quindi va installata una volta con un sideloader
+(SideStore, AltStore, Sideloadly, LiveContainer, TrollStore…). Le IPA si trovano in
+[Releases](https://github.com/iamgasgass/iSHX/releases) e negli artifact delle
+[Actions](https://github.com/iamgasgass/iSHX/actions):
+
+- **`iSHX.ipa`** — account Apple **gratuito**: niente estensioni (condividi, File, Live Activity), niente iCloud.
+- **`iSHX-Full.ipa`** — account sviluppatore **a pagamento**: tutte le funzioni.
+
+## Compilare
+
+Come Open Minis ([BUILDING.md](BUILDING.md)); le patch del kernel iSH di iSHX sono in
+[`deps/patches/ish`](deps/patches/ish) e `deps/build_ish.sh` le applica da solo.
+Il workflow [`.github/workflows/ios.yml`](.github/workflows/ios.yml) compila tutto su un
+runner macOS e pubblica le due IPA. I test del runtime WASM girano anche su Linux:
+
+```sh
+CC=clang src/ios/ISHX-Tests/rsw/run.sh
+```
+
+## Cosa è cambiato rispetto a Open Minis
+
+- Nome visibile, icona, bundle ID, App Group, container iCloud, schema URL (`ishx://`).
+  I nomi dei comandi della shell (`minis-*`, `apple-*`) e i percorsi (`/var/minis`)
+  restano uguali di proposito: script e skill scritti per Open Minis, siboot compreso,
+  funzionano senza modifiche.
+- `src/ios/ISHX/`: `minis-bonjour` (`Bonjour/PeerBridge.swift`), runtime WASM
+  (`WASM/rsw_runtime.c` + wasm3), `ifconfig` e registrazione (`ISHXOffloads.m`),
+  mantenimento in background (`ISHXKeepAlive.swift`).
+- `Shared/SharedContainerStore.swift`: trova l'App Group reale della firma
+  (profilo di provisioning, `ALTAppGroups`) e ripiega su una cartella dell'app;
+  `ISHXCapabilities` spegne iCloud quando manca.
+- `Info.plist`: `NSBonjourServices` con i tipi della specifica.
+
+iSHX non è affiliata a Open Minis, rootshell, siboot o SideInstaller. Licenza: GPLv3,
+come Open Minis; componenti di terzi in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+
+---
+
+*Sotto, il README originale di Open Minis.*
+
 # OpenMinis
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)

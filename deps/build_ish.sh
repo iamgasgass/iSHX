@@ -42,6 +42,27 @@ OUTPUT_LIBS="$SCRIPT_DIR/libs"
 OUTPUT_INCLUDE="$SCRIPT_DIR/include"
 OUTPUT_RESOURCES="$SCRIPT_DIR/resources"
 
+# iSHX: kernel patches kept in this repository (deps/patches/ish) rather than in
+# a fork of the submodule. Applied once; a tree that already has them is left
+# alone, and a patch that no longer applies stops the build.
+apply_ishx_patches() {
+    local dir="$SCRIPT_DIR/patches/ish" p
+    [ -d "$dir" ] || return 0
+    for p in "$dir"/*.patch; do
+        [ -e "$p" ] || continue
+        if git -C "$ISH_DIR" apply --reverse --check "$p" >/dev/null 2>&1; then
+            echo "iSHX patch already applied: $(basename "$p")"
+        elif git -C "$ISH_DIR" apply --check "$p"; then
+            git -C "$ISH_DIR" apply "$p"
+            echo "iSHX patch applied: $(basename "$p")"
+        else
+            echo "iSHX patch does not apply: $p" >&2
+            exit 1
+        fi
+    done
+}
+apply_ishx_patches
+
 # Build configuration
 BUILD_TYPE="release"
 # Platforms to build, in order: iphoneos (device) and/or iphonesimulator.

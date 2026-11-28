@@ -187,7 +187,7 @@ class StorageManagementViewModel: ObservableObject {
     ///     open file handle so logging continues into a fresh file;
     ///   * URLCache and WebKit's disk/fetch caches through their own APIs
     ///     (cookies, local storage and logins are other data types and stay);
-    ///   * the app's own regenerable caches (`com.openminis.app.*`: model
+    ///   * the app's own regenerable caches (`com.iamgasgass.ishx.*`: model
     ///     lists, models.dev), which are refetched on demand.
     @MainActor
     func clearLogsAndCaches() async {
@@ -204,7 +204,7 @@ class StorageManagementViewModel: ObservableObject {
             let fm = FileManager.default
             let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
             let children = (try? fm.contentsOfDirectory(at: caches, includingPropertiesForKeys: nil)) ?? []
-            for url in children where url.lastPathComponent.hasPrefix("com.openminis.app.") {
+            for url in children where url.lastPathComponent.hasPrefix("com.iamgasgass.ishx.") {
                 try? fm.removeItem(at: url)
             }
         }.value
@@ -607,7 +607,7 @@ struct StorageManagementView: View {
             } header: {
                 Text("Overview")
             } footer: {
-                Text("Total is the app's full container size and should match the figure iOS Settings shows for Minis. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
+                Text("Total is the app's full container size and should match the figure iOS Settings shows for iSHX. \"Other\" covers everything not itemized above, so the categories always add up to the total.")
             }
 
             // [T-storage-clear-logs-caches]
@@ -1009,7 +1009,7 @@ struct SessionStorageDetailView: View {
 
     var body: some View {
         List {
-            Section("Minis Files") {
+            Section("iSHX Files") {
                 if currentMinisSize > 0 {
                     NavigationLink {
                         FileBrowserView(rootPath: minisURL)

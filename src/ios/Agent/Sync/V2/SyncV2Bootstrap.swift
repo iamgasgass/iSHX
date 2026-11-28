@@ -42,6 +42,8 @@ enum SyncV2Bootstrap {
     /// Override via the `cloudSync.v2.enabled` UserDefaults key directly
     /// during development.
     static var isEnabled: Bool {
+        // iSHX: no CloudKit entitlement (free Apple account) → never on.
+        guard ISHXCapabilities.iCloud else { return false }
         let key = "cloudSync.v2.enabled"
         if UserDefaults.standard.object(forKey: key) == nil {
             // Inherit from v1 if the user ever interacted with that
@@ -65,6 +67,7 @@ enum SyncV2Bootstrap {
     }
 
     static func setEnabled(_ enabled: Bool) {
+        guard ISHXCapabilities.iCloud else { return }
         let prev = UserDefaults.standard.object(forKey: "cloudSync.v2.enabled") as? Bool ?? true
         UserDefaults.standard.set(enabled, forKey: "cloudSync.v2.enabled")
         logger.info("[SyncCore] v2 enabled flag set to \(enabled) (was \(prev))")

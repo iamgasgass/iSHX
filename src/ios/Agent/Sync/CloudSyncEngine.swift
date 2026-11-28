@@ -232,7 +232,7 @@ final class PendingRecordChanges: @unchecked Sendable {
 final class CloudSyncEngine: ObservableObject {
     static let shared = CloudSyncEngine()
 
-    private lazy var container = CKContainer(identifier: "iCloud.com.openminis.app")
+    private lazy var container = CKContainer(identifier: "iCloud.com.iamgasgass.ishx")
     private let devicesZoneName = "devices"
 
     private var syncEngine: CKSyncEngine?
@@ -323,6 +323,9 @@ final class CloudSyncEngine: ObservableObject {
     @Published var lastSyncDate: Date?
     @Published var isEnabled: Bool {
         didSet {
+            // iSHX: without the CloudKit entitlement the engine must stay off.
+            // (Assigning inside didSet does not re-run the observer.)
+            if isEnabled && !ISHXCapabilities.iCloud { isEnabled = false }
             UserDefaults.standard.set(isEnabled, forKey: "cloudSync.enabled")
             if isEnabled {
                 // [T-icloud-zone-delete-resurrect] Turning sync back ON is an
@@ -429,7 +432,7 @@ final class CloudSyncEngine: ObservableObject {
         self.sessionCacheDir = library.appendingPathComponent("MinisChat/sync_etag_cache")
         self.globalEtagCacheURL = library.appendingPathComponent("MinisChat/sync_etag_global.plist")
         try? FileManager.default.createDirectory(at: sessionCacheDir, withIntermediateDirectories: true)
-        self.isEnabled = UserDefaults.standard.bool(forKey: "cloudSync.enabled")
+        self.isEnabled = UserDefaults.standard.bool(forKey: "cloudSync.enabled") && ISHXCapabilities.iCloud
 
         let ud = UserDefaults.standard
         // Default all categories to true if never set
@@ -934,6 +937,7 @@ final class CloudSyncEngine: ObservableObject {
     ///
     /// Guarded by two UI confirmations — see CloudSyncSettingsView.
     func deleteAllCloudData() async throws {
+        guard ISHXCapabilities.iCloud else { return }
         logger.warning("[CloudSync] Delete iCloud Data: STARTING destructive wipe")
         syncStatus = .syncing
         // [T-icloud-zone-delete-resurrect] This flow ends by re-uploading into
@@ -1696,6 +1700,7 @@ final class CloudSyncEngine: ObservableObject {
     /// Subscribe to remote device zones so CKSyncEngine fetches their changes.
     /// Called outside delegate callbacks (e.g. from start or on foreground).
     func discoverDeviceZones() async {
+        guard ISHXCapabilities.iCloud else { return }
         do {
             // Run the network call off MainActor to avoid resume-hop CPU spike.
             let ownZoneName = DeviceIdentity.zoneName

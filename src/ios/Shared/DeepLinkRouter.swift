@@ -44,8 +44,19 @@ extension Notification.Name {
 /// strand the user.
 enum DeepLinkRouter {
 
+    /// `ishx://…` → `minis://…`, everything else unchanged.
+    static func normalizedScheme(_ url: URL) -> URL {
+        guard url.scheme?.lowercased() == "ishx",
+              var c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
+        c.scheme = "minis"
+        return c.url ?? url
+    }
+
     @MainActor
-    static func handle(url: URL, shareCoordinator: ShareCoordinator) {
+    static func handle(url rawURL: URL, shareCoordinator: ShareCoordinator) {
+        // iSHX registers `ishx://` with iOS (so it never fights an installed
+        // Open Minis over `minis://`); inside the app every link is minis://.
+        let url = normalizedScheme(rawURL)
         guard url.scheme == "minis", let host = url.host else {
             deepLinkLog.info("ignored — non-minis or missing host: \(url.absoluteString)")
             return

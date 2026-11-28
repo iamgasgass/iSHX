@@ -86,6 +86,11 @@ static int open_handler(int argc, char **argv,
     }
 
     NSString *resolvedURL = resolve_settings_url(urlArg);
+    // iSHX registers ishx:// with iOS, not minis:// (which belongs to Open
+    // Minis): send app links through our own scheme so they come back here.
+    if ([resolvedURL.lowercaseString hasPrefix:@"minis://"]) {
+        resolvedURL = [@"ishx://" stringByAppendingString:[resolvedURL substringFromIndex:8]];
+    }
     NSURL *url = [NSURL URLWithString:resolvedURL];
     if (!url) {
         NSDictionary *err = noff_json_error(TOOL_NAME, @"open",

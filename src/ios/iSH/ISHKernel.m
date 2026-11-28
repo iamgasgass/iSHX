@@ -53,6 +53,7 @@ static NSString *const AOJITEnabledDefaultsKey = @"aojitEnabled";
 #include <resolv.h>
 #import <SystemConfiguration/SystemConfiguration.h>
 #import "FFmpegOffload.h"
+#import "../ISHX/ISHXOffloads.h"   // iSHX: minis-bonjour, ifconfig, *.wasm
 #import "CalendarOffload.h"
 #import "LocationOffload.h"
 #import "WeatherOffload.h"
@@ -1423,6 +1424,10 @@ static void handle_process_exit(struct task *task, int code) {
     scheduled_offload_register();
     browser_use_offload_register();
     config_offload_register();
+    // iSHX: minis-bonjour (siboot's on-device pairing), ifconfig, and the
+    // rootshell-compatible WASM runner. Needs the kernel's offload table at
+    // 64 entries (deps/patches/ish/0001-ishx-offloads.patch).
+    ishx_offloads_register();
     // Registered in every build: the `minis-debug logs` subcommand reads the
     // app's own runtime log in-process (OSLogStore + LoggingManager) and must
     // work on Release devices (T-ios-minis-debug-logs-oslogstore). The

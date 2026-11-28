@@ -18,6 +18,14 @@ OpenMinis bundles, links, or depends on the following third-party components. Ve
 | Alpine Linux minirootfs | downloaded at build time by `deps/prepare_alpine_rootfs.sh` | Aggregate of package licenses (musl **MIT**, BusyBox **GPL-2.0**, etc.) | Not stored in this repo; bundled into app builds as the default rootfs |
 | Alpine packages for the AOJIT restore (`busybox`, `busybox-binsh`, `ssl_client` 1.37.0-r8; `musl`, `musl-utils` 1.2.5-r8) | Original signed Alpine 3.21 packages, vendored as binaries in `src/ios/AOJITRestore/` | **GPL-2.0-only** (BusyBox, ssl_client), **MIT** (musl) | Used by `restore.sh` to put a rootfs back on the exact builds the AOT images match; the Alpine mirror no longer carries these builds. Corresponding source: Alpine aports `main/busybox` and `main/musl` at the 3.21 release, and upstream [busybox.net](https://busybox.net) / [musl.libc.org](https://musl.libc.org) |
 
+## iSHX additions (`src/ios/ISHX/`)
+
+| Component | Version / Source | License | Notes |
+|---|---|---|---|
+| [wasm3](https://github.com/wasm3/wasm3) | `28ecb9a` (2026-09-29), vendored at `src/ios/ISHX/WASM/wasm3` | **MIT** (`LICENSE-wasm3.txt`) | WebAssembly interpreter under iSHX's rootshell-compatible WASM runtime |
+| [siboot-pair](https://github.com/FrizzleM/siboot) | 0.4.0, `rootshell/bin/siboot-pair.wasm` as of `6be886b~1`, bundled at `src/ios/ISHX/Resources/siboot-pair.wasm` | **MIT** (FrizzleM) | Run by `./siboot-pair.wasm` when the download is no longer available upstream. Source: FrizzleM/siboot history, `rootshell/` |
+| rootshell WASM host ABI | [kitknox/rootshell `wasm/README.md`](https://github.com/kitknox/rootshell/tree/main/wasm) | **MIT** | Implemented from the documentation (no rootshell code is copied) |
+
 ## iOS — Swift Package Manager dependencies
 
 Direct packages declared in `src/ios/Minis.xcodeproj`:

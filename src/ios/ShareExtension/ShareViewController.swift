@@ -86,7 +86,7 @@ class ShareViewController: UIViewController {
         case .cancel:
             NSLog("[ShareExt] nothing to hand over — cancelling request")
             extensionContext?.cancelRequest(withError: NSError(
-                domain: "com.openminis.app.ShareExtension", code: 1,
+                domain: "com.iamgasgass.ishx.ShareExtension", code: 1,
                 userInfo: [NSLocalizedDescriptionKey: "Nothing in this share could be read."]))
         case .openAppThenComplete:
             NSLog("[ShareExt] completing request")
@@ -100,7 +100,7 @@ class ShareViewController: UIViewController {
     /// chain. `done` runs on the main thread once the open reported back, or
     /// at once when it could not be attempted.
     private func openHostApp(_ done: @escaping () -> Void) {
-        guard let url = URL(string: "minis://share") else {
+        guard let url = URL(string: "ishx://share") else {
             NSLog("[ShareExt] ERROR: Failed to create minis://share URL")
             done()
             return

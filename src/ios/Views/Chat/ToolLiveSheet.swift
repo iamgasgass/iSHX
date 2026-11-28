@@ -1159,7 +1159,7 @@ struct ToolLiveSheet: View {
                 // out to the step pill's trailing column (under the
                 // elapsed-duration "5s" text) so it lives next to where the
                 // user is already scanning timing info.
-                Text("Minis Computer")
+                Text("iSHX Computer")
                     .font(.system(size: 15, weight: .semibold))
 
                 Spacer()
@@ -2841,18 +2841,18 @@ struct ToolLiveSheet: View {
 
     private var toolTitle: String {
         switch block.kind {
-        case .shellTool: return "Minis is using Shell"
-        case .fileReadTool: return "Minis is reading File"
-        case .fileWriteTool: return "Minis is using Editor"
-        case .fileEditTool: return "Minis is editing File"
-        case .browserTool: return "Minis is using Browser"
-        case .readImageTool: return "Minis is reading Image"
-        case .memoryTool: return "Minis is using Memory"
-        case .delegateTool: return "Minis is using an Agent"
-        case .userAskTool: return "Minis is asking you"
-        case .info: return "Minis"
-        case .text: return "Minis"
-        case .thinking: return "Minis"
+        case .shellTool: return "iSHX is using Shell"
+        case .fileReadTool: return "iSHX is reading File"
+        case .fileWriteTool: return "iSHX is using Editor"
+        case .fileEditTool: return "iSHX is editing File"
+        case .browserTool: return "iSHX is using Browser"
+        case .readImageTool: return "iSHX is reading Image"
+        case .memoryTool: return "iSHX is using Memory"
+        case .delegateTool: return "iSHX is using an Agent"
+        case .userAskTool: return "iSHX is asking you"
+        case .info: return "iSHX"
+        case .text: return "iSHX"
+        case .thinking: return "iSHX"
         }
     }
 

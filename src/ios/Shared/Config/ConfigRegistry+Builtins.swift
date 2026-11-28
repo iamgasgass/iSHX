@@ -54,7 +54,7 @@ extension ConfigRegistry {
         r.register(AppStorageBoolField(
             path: UserAskSettings.notifyInBackgroundPath,
             displayName: "Notify about questions in the background",
-            description: "Post a notification when the assistant asks while Minis is in the background.",
+            description: "Post a notification when the assistant asks while iSHX is in the background.",
             userDefaultsKey: UserAskSettings.notifyInBackgroundKey,
             defaultValue: UserAskSettings.defaultNotifyInBackground
         ))
@@ -1106,6 +1106,23 @@ extension ConfigRegistry {
     // BEGIN registerNetwork
     @MainActor
     private static func registerNetwork(into r: ConfigRegistry) {
+        // iSHX: minis-bonjour's master switch (src/shared/cli/bonjour.md §5,
+        // "App switch"). Off refuses browse/advertise/connect/resolve with
+        // `disabled` and closes every open item.
+        r.register(ClosureField(
+            path: "network.bonjourEnabled",
+            displayName: "Local discovery (Bonjour)",
+            description: "Whether shell programs may find, publish and reach Bonjour services through minis-bonjour (siboot's on-device pairing uses it). On by default. Off closes every open advertisement and forward.",
+            valueSchema: .bool,
+            risk: .normal, revertable: true,
+            readable: ConfigReadable(.bool()),
+            reader: { .bool(PeerBridge.discoveryEnabled) },
+            writer: { v in
+                guard case .bool(let on) = v else { throw ConfigError.typeMismatch(expected: "bool") }
+                UserDefaults.standard.set(on, forKey: "network.bonjourEnabled")
+                if !on { PeerBridge.shared.closeAll() }
+            }
+        ))
         r.register(ClosureField(
             path: ContainerDnsSettings.modeKey,
             displayName: "Container DNS mode",
@@ -1655,7 +1672,7 @@ extension ConfigRegistry {
         r.register(AppStorageBoolField(
             path: "background.continuedProcessing",
             displayName: "Prefer continued background processing (iOS 26+)",
-            description: "Use iOS 26's continued-processing task instead of the location keep-alive to keep the Live Activity refreshing, for runs started in the foreground. Shows a Minis task status on screen while the task runs. Off by default.",
+            description: "Use iOS 26's continued-processing task instead of the location keep-alive to keep the Live Activity refreshing, for runs started in the foreground. Shows a iSHX task status on screen while the task runs. Off by default.",
             userDefaultsKey: "continuedProcessingPreferred",
             defaultValue: false
         ))

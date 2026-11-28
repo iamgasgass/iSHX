@@ -1,0 +1,50 @@
+diff --git a/kernel/native_offload.c b/kernel/native_offload.c
+index a1d2353..466e4a2 100644
+--- a/kernel/native_offload.c
++++ b/kernel/native_offload.c
+@@ -198,6 +198,16 @@ static struct offload_entry *offload_find(const char *guest_path) {
+         if (strcmp(base, offload_entries[i].guest_name) == 0)
+             return &offload_entries[i];
+     }
++    // iSHX: an entry named "*.wasm" takes any program whose name ends in
++    // .wasm, so `./tool.wasm` runs the way it does in rootshell. A Linux
++    // kernel can't exec WASM at all, so nothing real is shadowed.
++    size_t base_len = strlen(base);
++    if (base_len > 5 && strcmp(base + base_len - 5, ".wasm") == 0) {
++        for (int i = 0; i < offload_count; i++) {
++            if (strcmp(offload_entries[i].guest_name, "*.wasm") == 0)
++                return &offload_entries[i];
++        }
++    }
+     return NULL;
+ }
+ 
+diff --git a/kernel/native_offload.h b/kernel/native_offload.h
+index dc34890..2cc9268 100644
+--- a/kernel/native_offload.h
++++ b/kernel/native_offload.h
+@@ -48,7 +48,9 @@ struct task;
+ //
+ // ============================================================================
+ 
+-#define NATIVE_OFFLOAD_MAX 32
++// iSHX: 64. Open Minis registers ~30 offloads; iSHX adds minis-bonjour,
++// ifconfig and the rootshell-compatible WASM runner (`*.wasm`).
++#define NATIVE_OFFLOAD_MAX 64
+ 
+ // Handler function signature. Called in-process on the guest thread.
+ // Receives translated argv (guest absolute paths → host paths) and
+diff --git a/kernel/native_offload_policy.c b/kernel/native_offload_policy.c
+index c74b675..2926a83 100644
+--- a/kernel/native_offload_policy.c
++++ b/kernel/native_offload_policy.c
+@@ -7,6 +7,9 @@
+ static const char *const generic_names[] = {
+     "ffmpeg",
+     "ffprobe",
++    // iSHX: the app answers `ifconfig` (the guest can't list interfaces),
++    // but only at the system paths, so a user's own build still runs.
++    "ifconfig",
+ };
+ 
+ // The only directories a generic offload may claim. Deliberately NOT the sbin
