@@ -47,7 +47,7 @@ struct ConfigConfirmSheet: View {
                         .padding(.horizontal)
                         .padding(.top, 8)
                 }
-                List {
+                List { ISHXRows {
                     Section {
                         ForEach($workingItems) { $item in
                             ConfigConfirmRow(item: $item)
@@ -72,6 +72,8 @@ struct ConfigConfirmSheet: View {
                         }
                     }
                 }
+                }
+                .ishxScreen()
                 .listStyle(.insetGrouped)
             }
             .navigationTitle(workingItems.count > 1

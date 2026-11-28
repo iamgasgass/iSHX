@@ -1344,13 +1344,14 @@ struct ThinkingLevelSheetView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 thinkingRow(level: .off, isSelected: !currentLevel.isEnabled)
                 Section {
                     ForEach(availableLevels, id: \.self) { level in
                         thinkingRow(level: level, isSelected: currentLevel == level)
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(AppLocalized("Thinking Intensity"))

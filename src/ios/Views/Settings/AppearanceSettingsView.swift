@@ -250,7 +250,7 @@ struct AppearanceSettingsView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Picker("Theme", selection: $appearanceMode) {
                     Text("System").tag(0)
@@ -511,6 +511,7 @@ struct AppearanceSettingsView: View {
                 Text("Override the display language for this app. \"System\" follows your device language.")
             }
 
+        }
         }
         .ishxScreen()
         .navigationTitle("Appearance")

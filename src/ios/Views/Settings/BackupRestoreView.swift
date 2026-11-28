@@ -51,7 +51,7 @@ struct BackupRestoreView: View {
     @State private var showConfirm = false
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             if report == nil {
                 // Chosen package FIRST. Everything below is about finding one;
                 // once found, what it is and the button that acts on it are
@@ -89,6 +89,7 @@ struct BackupRestoreView: View {
                         .foregroundStyle(.red)
                 }
             }
+        }
         }
         .ishxScreen()
         .modifier(StandaloneTitle(title: AppLocalized("Restore"),
@@ -869,7 +870,7 @@ struct FolderPackageListView: View {
     @State private var errorText: String?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             // [T-restore-breadcrumb] No breadcrumb here, unlike the server
             // browser: a folder destination is a single bookmarked directory
             // with no descent, so there is no path to walk and nothing for an
@@ -945,6 +946,7 @@ struct FolderPackageListView: View {
                 }
             }
         }
+        }
         .ishxScreen()
         .refreshable { await reload() }
         .navigationTitle(folder.name)
@@ -1018,7 +1020,7 @@ struct ServerRestorePickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if !remotes.isEmpty {
                     Section {
                         ForEach(remotes) { r in
@@ -1047,6 +1049,7 @@ struct ServerRestorePickerSheet: View {
                 } footer: {
                     Text("Add the server your backups were saved to. Servers added here are also available as backup destinations.")
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Restore from Server")
@@ -1177,7 +1180,7 @@ struct ServerPackageListView: View {
         // rows scroll — the standard iOS shape for a browser's location bar.
         VStack(spacing: 0) {
             breadcrumbBar
-            List {
+            List { ISHXRows {
                 Section {
                     if loading {
                         HStack(spacing: 10) {
@@ -1192,6 +1195,7 @@ struct ServerPackageListView: View {
                 } footer: {
                     Text("Open folders to browse. Only .minisbak files are shown.")
                 }
+            }
             }
             .ishxScreen()
             .refreshable { await reload() }

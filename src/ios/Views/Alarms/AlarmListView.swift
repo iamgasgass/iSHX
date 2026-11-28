@@ -243,7 +243,7 @@ struct AlarmListView: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List {
+                    List { ISHXRows {
                         let sections = vm.groupedByWeek
                         ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
                             Section(section.title) {
@@ -258,6 +258,7 @@ struct AlarmListView: View {
                                 }
                             }
                         }
+                    }
                     }
                     .ishxScreen()
                     .listStyle(.insetGrouped)

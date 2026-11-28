@@ -58,7 +58,7 @@ struct SkillsManagementView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if store.skills.isEmpty {
                 Section {
                     Text(AppLocalized("No skills installed. Tap + to import a SKILL.md from GitHub or paste one manually."))
@@ -106,6 +106,7 @@ struct SkillsManagementView: View {
                 let ids = offsets.map { filteredSkills[$0].id }
                 for id in ids { store.deleteSkill(id) }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Skills")
@@ -273,7 +274,7 @@ private struct ImportSkillSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Picker("Import Method", selection: $importMode) {
                     ForEach(ImportMode.allCases, id: \.self) { mode in
                         Text(mode.rawValue).tag(mode)
@@ -316,6 +317,7 @@ private struct ImportSkillSheet: View {
                             .font(.caption)
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(AppLocalized("Import Skill"))
@@ -524,7 +526,7 @@ private struct SkillDetailView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if let skill {
                 // ── Meta ──────────────────────────────────────────────
                 Section {
@@ -715,6 +717,7 @@ private struct SkillDetailView: View {
             } else {
                 Text(AppLocalized("Skill not found.")).foregroundStyle(.secondary)
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(skill?.name ?? "Skill")

@@ -44,7 +44,7 @@ private struct SpeechLanguagePickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 let preferred = filteredLocales.filter { preferredCodes.contains($0.language.languageCode?.identifier ?? "") }
                 let others = filteredLocales.filter { !preferredCodes.contains($0.language.languageCode?.identifier ?? "") }
 
@@ -63,6 +63,7 @@ private struct SpeechLanguagePickerSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             .searchable(text: $searchText, prompt: Text("Search Languages", comment: "Search field placeholder for speech language picker"))

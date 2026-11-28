@@ -577,7 +577,7 @@ struct UnifiedModelPicker: View {
     // MARK: - Body
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if let note = config.headerNote {
                 Section {
                     HStack(alignment: .top, spacing: 8) {
@@ -678,6 +678,7 @@ struct UnifiedModelPicker: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search models")

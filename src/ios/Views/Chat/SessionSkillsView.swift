@@ -90,7 +90,7 @@ struct SessionSkillsView: View {
         let _ = store.sessionOverrideVersion
 
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if store.skills.isEmpty {
                     Section {
                         SessionOverrideEmptyCard(systemImage: "doc.text",
@@ -143,6 +143,7 @@ struct SessionSkillsView: View {
                     }
                 }
             }
+            }
             .ishxScreen()
             .navigationTitle("Skills in Session")
             .navigationBarTitleDisplayMode(.inline)
@@ -167,7 +168,7 @@ private struct SessionSkillDetailView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section("SKILL.md") {
                 let content = store.readSkillContent(skill.id) ?? "(empty)"
                 Text(content)
@@ -192,6 +193,7 @@ private struct SessionSkillDetailView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(skill.name)

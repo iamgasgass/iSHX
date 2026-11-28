@@ -95,7 +95,7 @@ struct MCPFormSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Section {
                     TextField(AppLocalized("Server name"), text: $name)
                         .disabled(isEditing)   // id is the key; renaming = delete+add
@@ -118,6 +118,7 @@ struct MCPFormSheet: View {
                     TextField(AppLocalized("Optional description"), text: $note, axis: .vertical)
                         .lineLimit(1...4)
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(Text(isEditing ? "Edit Server" : "Add Server"))

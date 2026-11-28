@@ -19,7 +19,7 @@ struct ShadowVoiceProviderDetailView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 LabeledContent {
                     Text(instance?.label ?? "—")
@@ -78,6 +78,7 @@ struct ShadowVoiceProviderDetailView: View {
                 Text("Turn off to hide this voice service. The provider's text models are unaffected.",
                      comment: "Shadow voice toggle note")
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(shadow?.displayName ?? instance?.label ?? AppLocalized("Voice Service"))

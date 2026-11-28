@@ -21,7 +21,7 @@ struct ConfigAuditDetailView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 LabeledContent("Status") { ConfigAuditStatusBadge(status: status) }
                 LabeledContent("Changed by") { Text(Self.actorLabel(entry.actor)) }
@@ -76,6 +76,7 @@ struct ConfigAuditDetailView: View {
                         .foregroundStyle(.purple)
                 }
             }
+        }
         }
         .ishxScreen()
         .listStyle(.insetGrouped)

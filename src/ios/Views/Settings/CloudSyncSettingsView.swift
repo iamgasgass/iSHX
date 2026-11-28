@@ -18,7 +18,7 @@ struct CloudSyncSettingsView: View {
     @State private var envVarsSize: Int64 = 0
 
     var body: some View {
-        List {
+        List { ISHXRows {
             syncToggleSection
             if engine.isEnabled {
                 uploadSection
@@ -26,6 +26,7 @@ struct CloudSyncSettingsView: View {
             }
             advancedSection
             dangerZoneSection
+        }
         }
         .ishxScreen()
         .navigationTitle("iCloud Sync")
@@ -453,7 +454,7 @@ struct RemoteDeviceSessionsView: View {
     @State private var showForkedAlert = false
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if sessions.isEmpty {
                 Text("No sessions synced from this device yet.")
                     .foregroundStyle(.secondary)
@@ -505,6 +506,7 @@ struct RemoteDeviceSessionsView: View {
                 }
             }
         }
+        }
         .ishxScreen()
         .navigationTitle(deviceName)
         .navigationBarTitleDisplayMode(.inline)
@@ -544,7 +546,7 @@ struct RemoteSkillsListView: View {
     @State private var copiedIds: Set<String> = []
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if skills.isEmpty {
                 Text("No skills synced from this device.")
                     .foregroundStyle(.secondary)
@@ -587,6 +589,7 @@ struct RemoteSkillsListView: View {
                 }
             }
         }
+        }
         .ishxScreen()
         .navigationTitle("Skills from \(deviceName)")
         .navigationBarTitleDisplayMode(.inline)
@@ -606,7 +609,7 @@ struct RemoteMemoriesListView: View {
     @State private var copiedIds: Set<String> = []
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if memories.isEmpty {
                 Text("No memories synced from this device.")
                     .foregroundStyle(.secondary)
@@ -647,6 +650,7 @@ struct RemoteMemoriesListView: View {
                 }
             }
         }
+        }
         .ishxScreen()
         .navigationTitle("Memories from \(deviceName)")
         .navigationBarTitleDisplayMode(.inline)
@@ -664,7 +668,7 @@ struct SyncLogView: View {
     @State private var shareItem: ShareFileItem?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Text("Sync events are recorded as iCloud sync sends and receives data. Up to 1,000 entries are kept.")
                     .font(.caption)
@@ -720,6 +724,7 @@ struct SyncLogView: View {
                     .padding(.vertical, 2)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("iCloud Sync Logs")

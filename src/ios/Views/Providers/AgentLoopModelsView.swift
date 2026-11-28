@@ -218,7 +218,7 @@ struct AddAgentLoopGroupsSheet: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if availableGroups.isEmpty {
                 Section {
                     Text("All groups are already added.")
@@ -259,6 +259,7 @@ struct AddAgentLoopGroupsSheet: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Add Groups")

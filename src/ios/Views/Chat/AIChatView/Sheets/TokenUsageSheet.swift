@@ -27,7 +27,7 @@ struct TokenUsageSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 let s = vm.sessionTokenStats
 
                 Section("Context") {
@@ -78,6 +78,7 @@ struct TokenUsageSheet: View {
                 Section("Agent Loop") {
                     StatRow(label: "Total Loops", value: "\(s.loopCount)", icon: "repeat")
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Session Token Usage")

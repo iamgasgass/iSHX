@@ -21,7 +21,7 @@ struct ProviderInstancesView: View {
     @State private var pendingDeleteInstance: ProviderInstance?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             // [T-mimo-shadow-voice] EVERY instance appears under its providerType
             // section now (no voice-only exclusion) — a mixed vendor like MiMo
             // shows its text models here AND a shadow voice row below ("dual
@@ -114,6 +114,7 @@ struct ProviderInstancesView: View {
                     .padding(.vertical, 20)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Providers")

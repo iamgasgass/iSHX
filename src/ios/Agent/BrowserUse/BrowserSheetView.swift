@@ -521,7 +521,7 @@ struct BrowserDownloadPanelSheet: View {
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    List {
+                    List { ISHXRows {
                         ForEach(items) { entry in
                             BrowserDownloadPanelRow(
                                 entry: entry,
@@ -531,6 +531,8 @@ struct BrowserDownloadPanelSheet: View {
                             )
                         }
                     }
+                    }
+                    .ishxScreen()
                     .listStyle(.plain)
                 }
             }

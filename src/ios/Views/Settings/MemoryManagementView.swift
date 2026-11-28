@@ -19,7 +19,7 @@ struct MemoryManagementView: View {
     @AppStorage("memory.global.enabled") private var memoryGlobalEnabled: Bool = true
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Toggle(AppLocalized("settings_memory_global_enabled"), isOn: $memoryGlobalEnabled)
             } footer: {
@@ -56,6 +56,7 @@ struct MemoryManagementView: View {
             .onDelete { offsets in
                 deleteFiles(at: offsets)
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Memory")

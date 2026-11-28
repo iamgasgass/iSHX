@@ -532,7 +532,7 @@ struct MirrorCategoryDetailView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section(AppLocalized("Current")) {
                 Toggle(AppLocalized("Use Mirror"), isOn: Binding(
                     get: { vm.useCustomMirror[category] == true },
@@ -597,6 +597,7 @@ struct MirrorCategoryDetailView: View {
                     ProgressView(value: vm.testProgress)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(category.displayName)

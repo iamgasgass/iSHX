@@ -18,11 +18,12 @@ struct BackupHistoryDetailView: View {
     }
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             if isLive { liveControlsSection }
             summarySection
             if !record.destinations.isEmpty { destinationsSection }
             logSection
+        }
         }
         .ishxScreen()
         .navigationTitle(record.startedAt.formatted(date: .abbreviated, time: .shortened))

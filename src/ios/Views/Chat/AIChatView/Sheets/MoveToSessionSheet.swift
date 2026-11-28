@@ -73,7 +73,7 @@ struct MoveToSessionSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if !isSearching {
                     Button {
                         let newId = "\(Self.newSessionPrefix)\(UUID().uuidString)"
@@ -113,6 +113,7 @@ struct MoveToSessionSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             .searchable(text: $searchText, prompt: AppLocalized("Search chats..."))

@@ -20,7 +20,7 @@ struct FaceIDProtectionSettingsView: View {
     @AppStorage(SessionLockDefaultsKey.appLockIdleSeconds) private var appLockIdleSeconds: Int = -1
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             // MARK: - App Lock
             Section {
                 Toggle(isOn: $appLockEnabled) {
@@ -133,6 +133,7 @@ struct FaceIDProtectionSettingsView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("\(BiometricAuth.biometryDisplayName) Protection")

@@ -8,7 +8,7 @@ struct OffloadPermissionSettingsView: View {
     @State private var correctionDataCleared = false
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section("Background") {
                 NavigationLink {
                     EnhancedBackgroundSettingsView()
@@ -71,6 +71,7 @@ struct OffloadPermissionSettingsView: View {
                    isPresented: $correctionDataCleared) {
                 Button("OK") {}
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Permissions")

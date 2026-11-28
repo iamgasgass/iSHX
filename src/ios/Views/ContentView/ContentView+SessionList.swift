@@ -208,7 +208,7 @@ extension ContentView {
     /// rather than wrapping it.
     private func stackListBody(scrollProxy: ScrollViewProxy) -> AnyView {
         AnyView(
-        List {
+        List { ISHXRows {
             // [T-ios-session-list-equatable-jank] id-list projection — see splitList.
             // [T-home-list-perf-diag] Times the grouping and opens a pass
             // for the row lookups that follow; see HomeListPerf.
@@ -276,6 +276,7 @@ extension ContentView {
             }
 
         }
+        }
         .ishxScreen()
         .listStyle(.plain)
         #if DEBUG
@@ -309,7 +310,7 @@ extension ContentView {
     /// ScrollViewReader: same mini-bar jump wiring as stackList.
     private var splitList: some View {
         ScrollViewReader { scrollProxy in
-        List(selection: $selectedSessionId) {
+        List(selection: $selectedSessionId) { ISHXRows {
             // [T-ios-session-list-equatable-jank] Diff a (label, ids) projection
             // so SwiftUI compares a [String] id list, not a [ChatSession] value
             // array. Rows resolve the model via displaySessionsById.
@@ -370,6 +371,7 @@ extension ContentView {
                 }
             }
 
+        }
         }
         .ishxScreen()
         .listStyle(.plain)

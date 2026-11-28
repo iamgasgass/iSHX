@@ -117,7 +117,7 @@ struct ProviderInstanceDetailView: View {
         }
         .sheet(isPresented: $showManualTokenInput) {
             NavigationStack {
-                Form {
+                Form { ISHXRows {
                     Section {
                         SecureField("Bearer token", text: $manualTokenInputText)
                             .font(.system(.body, design: .monospaced))
@@ -139,6 +139,7 @@ struct ProviderInstanceDetailView: View {
                     } footer: {
                         Text("Paste the bearer token. Whitespace and newlines will be stripped automatically.")
                     }
+                }
                 }
                 .ishxScreen()
                 .navigationTitle("Manual Bearer Token")
@@ -195,7 +196,7 @@ struct ProviderInstanceDetailView: View {
 
     @ViewBuilder
     private func instanceContent(_ instance: ProviderInstance) -> some View {
-        List {
+        List { ISHXRows {
             // MARK: Label
             Section("Label") {
                 TextField("Label", text: $editingLabel)
@@ -454,6 +455,7 @@ struct ProviderInstanceDetailView: View {
                     showDeleteConfirm = true
                 }
             }
+        }
         }
         .ishxScreen()
         .sheet(isPresented: $showExportShare) {
@@ -1336,7 +1338,7 @@ struct AddCustomModelSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 Section {
                     TextField("Model ID (e.g. claude-3-opus-latest)", text: $modelId)
                         .font(.system(.subheadline, design: .monospaced))
@@ -1393,6 +1395,7 @@ struct AddCustomModelSheet: View {
                 } footer: {
                     Text("Enable for models that generate images (e.g. gpt-image-1, dall-e-3, flux) or audio (e.g. TTS models). Text output is always enabled.")
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Add Custom Model")
@@ -1524,7 +1527,7 @@ struct ModelEntryDetailSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 Section("Identity") {
                     HStack {
                         Text("Model ID")
@@ -1695,6 +1698,7 @@ struct ModelEntryDetailSheet: View {
                 } footer: {
                     Text(AppLocalized("Run a quick test matching this model's main capability."))
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Model Details")

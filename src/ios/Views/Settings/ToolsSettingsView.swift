@@ -130,7 +130,7 @@ struct ToolsSettingsView: View {
     @State private var notificationsDenied = false
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             Section {
                 toolRow(AppLocalized("Browser Use"), tool: "browser_use", icon: "globe", isOn: $browserEnabled)
             } footer: {
@@ -140,6 +140,7 @@ struct ToolsSettingsView: View {
             // [T-sub-agents-v1] No Agents section here, and deliberately not
             // even a read-only pointer row: the switch belongs to the Sub Agents
             // page, next to the definitions it governs.
+        }
         }
         .ishxScreen()
         .navigationTitle(AppLocalized("Agent Tools"))

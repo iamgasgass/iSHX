@@ -27,7 +27,7 @@ struct EnvironmentVariablesView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Toggle("Privacy Mode", isOn: $privacy.enabled)
             } footer: {
@@ -56,6 +56,7 @@ struct EnvironmentVariablesView: View {
                 }
                 .onDelete(perform: deleteEntries)
             }
+        }
         }
         .ishxScreen()
         .listStyle(.insetGrouped)
@@ -258,7 +259,7 @@ private struct EnvVarFormSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Section {
                     TextField("NAME", text: Binding(
                         get: { key },
@@ -340,6 +341,7 @@ private struct EnvVarFormSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(mode == .add ? "Add Variable" : "Edit Variable")

@@ -139,7 +139,7 @@ struct CrashDiagnosticsView: View {
     @State private var exportError: String?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Button {
                     export()
@@ -158,6 +158,7 @@ struct CrashDiagnosticsView: View {
             section("Crash Contexts", kinds: [.context])
             section("MetricKit Reports", kinds: [.metricKit])
             section("This Run", kinds: [.currentRun])
+        }
         }
         .ishxScreen()
         .navigationTitle("Crash Diagnostics")

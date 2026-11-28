@@ -31,7 +31,7 @@ struct BackupDestinationPicker: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if !remotes.isEmpty || !folders.isEmpty {
                     savedSection
                 }
@@ -44,6 +44,7 @@ struct BackupDestinationPicker: View {
                             .foregroundStyle(.red)
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Backup Destination")

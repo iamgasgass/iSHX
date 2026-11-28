@@ -110,7 +110,7 @@ struct FileBrowserView: View {
                 Spacer()
             } else {
                 ScrollViewReader { proxy in
-                    List {
+                    List { ISHXRows {
                         ForEach(viewModel.items) { item in
                             FileBrowserRow(item: item, viewModel: viewModel, itemToDelete: $itemToDelete) {
                                 if item.isDirectory {
@@ -139,6 +139,7 @@ struct FileBrowserView: View {
                                     : nil
                             )
                         }
+                    }
                     }
                     .ishxScreen()
                     .listStyle(.plain)
@@ -699,7 +700,7 @@ private struct FileInfoView: View {
     }()
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 VStack(spacing: 12) {
                     Image(systemName: item.iconName)
@@ -724,6 +725,7 @@ private struct FileInfoView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
     }
@@ -1637,7 +1639,7 @@ private struct DirectoryPickerView: View {
                 }
                 Spacer()
             } else {
-                List {
+                List { ISHXRows {
                     ForEach(items) { item in
                         HStack(spacing: 12) {
                             Image(systemName: "folder.fill")
@@ -1657,6 +1659,7 @@ private struct DirectoryPickerView: View {
                             loadDirectories()
                         }
                     }
+                }
                 }
                 .ishxScreen()
                 .listStyle(.plain)

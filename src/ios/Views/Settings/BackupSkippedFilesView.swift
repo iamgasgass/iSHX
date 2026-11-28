@@ -43,7 +43,7 @@ struct BackupSkippedFilesView: View {
     private var shownCount: Int { record.skippedEntries.count }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 LabeledContent("Files", value: "\(record.skippedFiles)")
                 LabeledContent("Total size", value: ByteCountFormatter.string(
@@ -78,6 +78,7 @@ struct BackupSkippedFilesView: View {
                     Text(group.title)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Excluded Files")

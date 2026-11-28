@@ -22,7 +22,7 @@ struct HelperSettingsView: View {
     private var roster: [SubAgentDefinition] { store.subAgents }
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             Section {
                 // No leading icon here, unlike the same switch on Settings ›
                 // Tools: that page lists several tools and the glyph tells them
@@ -85,6 +85,7 @@ struct HelperSettingsView: View {
             // "not offered to the model", not "cannot be configured" — same
             // rule the other tool switches follow.
             .opacity(agentsEnabled ? 1 : 0.5)
+        }
         }
         .ishxScreen()
         .environment(\.editMode, $editMode)
@@ -188,7 +189,7 @@ struct SubAgentEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 // [T-sub-agents-v1] The built-in's name and description are
                 // fixed. They are what the delegating model reads to decide
                 // what to hand over, and it is the fallback every unnamed
@@ -308,6 +309,7 @@ struct SubAgentEditorView: View {
                          ? AppLocalized("Off: runs use the reasoning level of the Model Group above, or of the conversation that delegated when the model is Auto.")
                          : AppLocalized("Every run of this sub agent uses this level, overriding the Model Group's own default. Models that cannot reason this hard are clamped to their own ceiling."))
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(existing == nil ? AppLocalized("New Sub Agent") : AppLocalized("Edit Sub Agent"))

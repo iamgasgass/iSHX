@@ -48,7 +48,7 @@ struct SettingsSheet: View {
 
     var body: some View {
         NavigationStack(path: $navPath) {
-            List {
+            List { ISHXRows {
                 Section {
                     NavigationLink {
                         ProviderInstancesView()
@@ -379,6 +379,7 @@ struct SettingsSheet: View {
                     }
                 }
 
+            }
             }
             .ishxScreen()
             .navigationTitle("Settings")

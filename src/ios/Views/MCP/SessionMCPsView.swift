@@ -85,7 +85,7 @@ struct SessionMCPsView: View {
         let _ = store.sessionOverrideVersion
 
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if store.servers.isEmpty {
                     Section {
                         SessionOverrideEmptyCard(systemImage: "square.stack.3d.up",
@@ -136,6 +136,7 @@ struct SessionMCPsView: View {
                             searchQuery: searchQuery)
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("MCPs in Session")
@@ -192,7 +193,7 @@ private struct SessionMCPDetailView: View {
     var body: some View {
         let headerNames = MCPServerDetailRules.secretNames(server.headers)
         let envNames = MCPServerDetailRules.secretNames(server.env)
-        List {
+        List { ISHXRows {
             Section {
                 LabeledContent(AppLocalized("Transport"),
                                value: MCPServerDetailRules.transportLabel(isSTDIO: server.isSTDIO))
@@ -240,6 +241,7 @@ private struct SessionMCPDetailView: View {
                     valuesHiddenNote
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(server.id)

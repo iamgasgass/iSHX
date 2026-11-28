@@ -171,7 +171,7 @@ struct BrowserHistoryView: View {
     }
 
     private var historyList: some View {
-        List {
+        List { ISHXRows {
             ForEach(historyStore.groupedByDay, id: \.date) { group in
                 Section {
                     ForEach(group.entries) { entry in
@@ -187,6 +187,8 @@ struct BrowserHistoryView: View {
                 }
             }
         }
+        }
+        .ishxScreen()
         .listStyle(.insetGrouped)
     }
 

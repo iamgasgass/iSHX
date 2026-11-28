@@ -40,7 +40,7 @@ struct SoulSettingsView: View {
     }
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             Section {
                 previewCard
             }
@@ -107,6 +107,7 @@ struct SoulSettingsView: View {
                         .foregroundStyle(.red)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(AppLocalized("Soul"))

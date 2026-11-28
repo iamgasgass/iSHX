@@ -26,7 +26,7 @@ struct MCPIntegrationsView: View {
     @State private var consumedInitialEdit = false
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if store.servers.isEmpty {
                 emptyState
             } else {
@@ -60,6 +60,7 @@ struct MCPIntegrationsView: View {
                     for id in ids { store.delete(id: id) }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(Text("MCP Integrations"))
@@ -176,7 +177,7 @@ struct MCPToolsSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if isLoading {
                     HStack(spacing: 10) {
                         ProgressView()
@@ -212,6 +213,7 @@ struct MCPToolsSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(Text(verbatim: serverName))

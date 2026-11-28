@@ -110,7 +110,7 @@ struct MountDetailView: View {
     // MARK: - Body
 
     var body: some View {
-        List {
+        List { ISHXRows {
             headerSection
 
             if context.canRename {
@@ -130,6 +130,7 @@ struct MountDetailView: View {
             if context.kind == .external {
                 unmountSection
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(context.canRename ? AppLocalized("Edit Mount") : AppLocalized("Folder Details"))

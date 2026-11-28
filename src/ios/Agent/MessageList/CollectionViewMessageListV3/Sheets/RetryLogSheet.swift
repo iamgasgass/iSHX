@@ -56,7 +56,7 @@ struct RetryLogSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if shown.isEmpty {
                     Text("No retries so far in this run.")
                         .foregroundStyle(.secondary)
@@ -74,6 +74,8 @@ struct RetryLogSheet: View {
                     }
                 }
             }
+            }
+            .ishxScreen()
             .navigationTitle(Text("Retry details"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

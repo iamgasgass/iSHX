@@ -19,7 +19,7 @@ struct MCPJSONImportSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Section(AppLocalized("Paste MCP JSON")) {
                     TextEditor(text: $text)
                         .font(.system(.footnote, design: .monospaced))
@@ -57,6 +57,7 @@ struct MCPJSONImportSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(Text("Import JSON"))

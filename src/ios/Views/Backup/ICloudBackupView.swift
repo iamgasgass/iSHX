@@ -7,7 +7,7 @@ struct ICloudBackupView: View {
     @State private var showRestoreConfirm: ICloudBackupManager.BackupEntry?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             // MARK: - Status & Backup Actions
             Section {
                 if !manager.isICloudAvailable {
@@ -113,6 +113,7 @@ struct ICloudBackupView: View {
             } footer: {
                 Text("Backups are stored in iCloud Drive and sync across your devices. Restoring will replace your current local data.")
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("iCloud Backup")

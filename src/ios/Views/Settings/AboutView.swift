@@ -69,7 +69,7 @@ struct AboutView: View {
     }()
 
     var body: some View {
-        List {
+        List { ISHXRows {
             // MARK: - Project Info
             Section {
                 VStack(spacing: 8) {
@@ -140,6 +140,7 @@ struct AboutView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("About")

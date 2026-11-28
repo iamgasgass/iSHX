@@ -17,7 +17,7 @@ struct ConfigAuditView: View {
     @State private var revertCandidate: ConfigAuditEntry?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 HStack {
                     Text("\(usage.count) / \(usage.capacity) used")
@@ -48,6 +48,7 @@ struct ConfigAuditView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .listStyle(.insetGrouped)

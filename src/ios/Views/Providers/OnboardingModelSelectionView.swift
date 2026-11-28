@@ -33,7 +33,7 @@ struct OnboardingModelSelectionView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if allEntries.isEmpty {
                 if let fetchError, !isFetching {
                     // Failed / timed out with nothing to show: say so, and give
@@ -103,6 +103,7 @@ struct OnboardingModelSelectionView: View {
                 }
 
             }
+        }
         }
         .ishxScreen()
         .searchable(text: $searchText, prompt: "Filter models")

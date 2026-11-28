@@ -108,7 +108,7 @@ struct ModelGroupDetailView: View {
 
     @ViewBuilder
     private func groupContent(_ group: ModelGroup) -> some View {
-        List {
+        List { ISHXRows {
             // MARK: Name
             Section("Name") {
                 HStack {
@@ -351,6 +351,7 @@ struct ModelGroupDetailView: View {
                     showDeleteConfirm = true
                 }
             }
+        }
         }
         .ishxScreen()
         // [T-ipad-sheet-keyboard-crash] `.immediately`, not `.interactively`:

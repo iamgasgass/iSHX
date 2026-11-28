@@ -214,10 +214,11 @@ struct RootfsResetToolbarItem: ToolbarContent {
 
 #Preview("Normal") {
     NavigationStack {
-        List {
+        List { ISHXRows {
             Section("Actions") {
                 RootfsResetButton(style: .normal)
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Normal Style")

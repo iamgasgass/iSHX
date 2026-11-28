@@ -34,7 +34,7 @@ struct WebAppAddToHomeSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if unsupportedScope {
                     unsupportedSection
                 } else {
@@ -83,6 +83,8 @@ struct WebAppAddToHomeSheet: View {
                     }
                 }
             }
+            }
+            .ishxScreen()
             .navigationTitle("Add to Home Screen")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

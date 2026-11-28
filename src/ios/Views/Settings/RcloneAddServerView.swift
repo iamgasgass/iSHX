@@ -81,7 +81,7 @@ struct RcloneAddServerView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if connectedRemote == nil {
                     typeSection
                     if backend != nil {
@@ -104,6 +104,7 @@ struct RcloneAddServerView: View {
                             .foregroundStyle(.red)
                     }
                 }
+            }
             }
             .ishxScreen()
             .backupHUD(Binding(

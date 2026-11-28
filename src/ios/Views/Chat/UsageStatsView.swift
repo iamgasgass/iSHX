@@ -214,7 +214,7 @@ struct UsageStatsView: View {
     @StateObject private var vm = UsageStatsViewModel()
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if vm.isLoaded && vm.providers.isEmpty {
                 Section {
                     Text("No usage data yet. Start a conversation to see token statistics here.")
@@ -271,6 +271,7 @@ struct UsageStatsView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Usage")

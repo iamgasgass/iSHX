@@ -13,7 +13,7 @@ struct SessionMemoryView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 // Section 1: Auto-injected memories
                 Section {
                     ForEach(autoInjected, id: \.name) { item in
@@ -49,6 +49,7 @@ struct SessionMemoryView: View {
                         Text("Memory reads and writes performed by the agent during this session.")
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Memories in Session")

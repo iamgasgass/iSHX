@@ -83,7 +83,7 @@ struct LogManagementView: View {
 
     @ViewBuilder
     private var logsBody: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Toggle("Enable Logging", isOn: $loggingManager.isEnabled)
                 if loggingManager.isEnabled {
@@ -202,6 +202,7 @@ struct LogManagementView: View {
                     Text("Total log storage: \(vm.format(vm.totalSize))")
                 }
             }
+        }
         }
         .ishxScreen()
         .toolbar {

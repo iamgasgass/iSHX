@@ -42,7 +42,7 @@ struct SessionEditSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 Section("Title") {
                     TextField("Session title", text: $editTitle)
                 }
@@ -90,6 +90,7 @@ struct SessionEditSheet: View {
                     }
                     .disabled(isRegenerating)
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Edit Session")

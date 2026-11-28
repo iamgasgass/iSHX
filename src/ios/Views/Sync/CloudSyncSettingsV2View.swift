@@ -29,7 +29,7 @@ struct CloudSyncSettingsV2View: View {
     private static let refreshIntervalSeconds: UInt64 = 5
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             Section {
                 Toggle(isOn: Binding(
                     get: { v2Enabled },
@@ -152,6 +152,7 @@ struct CloudSyncSettingsV2View: View {
                         .font(.caption)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("iCloud Sync")

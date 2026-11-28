@@ -106,7 +106,7 @@ struct SyncMigrationDetailView: View {
     }
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             if !tipsDismissed, vm?.migration != nil {
                 Section {
                     upgradeTipsBanner
@@ -422,6 +422,7 @@ struct SyncMigrationDetailView: View {
             // (v2 / v1 / system). Lets the user reclaim space by
             // deleting whole zones they no longer need.
             iCloudZonesSection
+        }
         }
         .ishxScreen()
         .confirmationDialog("Request Migration", isPresented: $showRequestMigrationConfirm, titleVisibility: .visible) {
@@ -1129,7 +1130,7 @@ private struct PauseSyncSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 Section {
                     ForEach(hoursOptions, id: \.self) { hours in
                         Button {
@@ -1148,6 +1149,7 @@ private struct PauseSyncSheet: View {
                 } footer: {
                     Text("Pending changes are preserved locally and pushed once the pause ends.")
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Pause iCloud Sync")

@@ -88,7 +88,7 @@ struct FolderPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 Section {
                     HStack {
                         Image(systemName: "folder.badge.plus")
@@ -262,6 +262,7 @@ struct FolderPickerSheet: View {
                         }
                     }
                 }
+            }
             }
             .ishxScreen()
             // Explicitly typed: a bare ternary of two literals infers `String`,

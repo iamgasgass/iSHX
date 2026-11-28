@@ -129,7 +129,7 @@ struct BackupSettingsView: View {
     @State private var deviceNameDraft = ""
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             deviceNameSection
             Section {
                 // Row styling mirrors the iCloud Sync category list
@@ -470,6 +470,7 @@ struct BackupSettingsView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .modifier(StandaloneTitle(title: AppLocalized("Backup"),

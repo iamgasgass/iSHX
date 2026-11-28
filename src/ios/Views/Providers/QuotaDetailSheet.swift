@@ -35,7 +35,7 @@ struct QuotaDetailSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { ISHXRows {
                 if let instance = ProviderConfigStore.shared.instance(for: instanceId) {
                     let display = quota.display(for: instance)
                     if case .pools = display {} else if let url = QuotaConsoleLink.url(for: QuotaStore.descriptor(for: instance)) {
@@ -71,6 +71,7 @@ struct QuotaDetailSheet: View {
                         Section { Text("Add an API key to see the balance.").foregroundStyle(.secondary) }
                     }
                 }
+            }
             }
             .ishxScreen()
             .refreshable { await refresh() }

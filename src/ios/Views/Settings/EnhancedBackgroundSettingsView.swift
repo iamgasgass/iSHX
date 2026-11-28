@@ -21,7 +21,7 @@ struct EnhancedBackgroundSettingsView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 Toggle("Enhanced Background Execution", isOn: $keepAlive.enhancedBackgroundEnabled)
                     .focusHighlight(shouldFocus("enhancedBackgroundExecution", current: keepAlive.enhancedBackgroundEnabled))
@@ -194,6 +194,7 @@ struct EnhancedBackgroundSettingsView: View {
             } footer: {
                 Text("How long the app can keep working after moving to the background. Without any keep-alive mechanism, iOS suspends apps after roughly 30 seconds; enabling Location Tracking (and granting location permission) or Background Speak extends this for the duration of a task.")
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Background")

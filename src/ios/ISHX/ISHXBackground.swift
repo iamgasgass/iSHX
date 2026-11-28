@@ -44,3 +44,27 @@ extension View {
             .background { ISHXBackground() }
     }
 }
+
+/// Every row of a Form or List on Liquid Glass instead of the system grey:
+/// the sweep wraps each list's content in it. Rows that set their own
+/// `listRowBackground` keep it (the closer modifier wins).
+struct ISHXRows<Content: View>: View {
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        Group { content() }
+            .listRowBackground(ISHXRowBackground())
+    }
+}
+
+/// A list row's backdrop: glass on iOS 26 (material before), with a breath
+/// of the accent so it reads as iSHX's rather than the system's.
+struct ISHXRowBackground: View {
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        Rectangle()
+            .fill(Color.accentColor.opacity(scheme == .dark ? 0.05 : 0.03))
+            .ishxGlass(fallback: .ultraThinMaterial, in: Rectangle())
+    }
+}

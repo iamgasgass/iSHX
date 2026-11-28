@@ -32,7 +32,7 @@ struct MountedFoldersSettingsView: View {
     @State private var errorText: String?
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 InfoBanner()
             }
@@ -91,6 +91,7 @@ struct MountedFoldersSettingsView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Mount External Folders")
@@ -335,7 +336,7 @@ private struct AddMountSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if let url = sourceURL {
                     Section {
                         VStack(alignment: .leading, spacing: 6) {
@@ -381,6 +382,7 @@ private struct AddMountSheet: View {
                     Text("You can change the write permission later from the mount details page.")
                         .font(.caption)
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("New Mount")

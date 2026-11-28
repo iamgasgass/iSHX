@@ -55,11 +55,12 @@ struct BackupDestinationDetailView: View {
     @State private var folderPackages: [BackupDestinations.FoundPackage] = []
 
     var body: some View {
-        Form {
+        Form { ISHXRows {
             switch target {
             case .remote(let r): remoteSections(r)
             case .folder(let f): folderSections(f)
             }
+        }
         }
         .ishxScreen()
         .navigationTitle(title)
@@ -589,7 +590,7 @@ struct RcloneFolderBrowser: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Section {
                     if !currentDir.isEmpty {
                         Button {
@@ -649,6 +650,7 @@ struct RcloneFolderBrowser: View {
                     .textCase(nil)
                 }
 
+            }
             }
             .ishxScreen()
             .backupHUD($errorText)
@@ -769,7 +771,7 @@ struct RcloneConnectionEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 if let b = backend {
                     Section {
                         ForEach(b.fields.filter { !$0.isSecret }) { f in
@@ -822,6 +824,7 @@ struct RcloneConnectionEditor: View {
                         Text(errorText).font(.footnote).foregroundStyle(.red)
                     }
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle("Edit Connection")

@@ -16,7 +16,7 @@ struct ModelGroupsView: View {
     @AppStorage("cloudSync.v2.enabled") private var iCloudSyncEnabled: Bool = false
 
     var body: some View {
-        List {
+        List { ISHXRows {
             if store.modelGroups.isEmpty {
                 Section {
                     VStack(spacing: 8) {
@@ -134,6 +134,7 @@ struct ModelGroupsView: View {
             // Agent Loop Models
             AgentLoopModelsSection(showAddModels: $showAddAgentModels,
                                    showAddGroups: $showAddAgentGroups)
+        }
         }
         .ishxScreen()
         .navigationTitle("Model Groups")

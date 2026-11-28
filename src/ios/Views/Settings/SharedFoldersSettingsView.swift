@@ -15,7 +15,7 @@ struct SharedFoldersSettingsView: View {
     @StateObject private var model = SharedFoldersViewModel()
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Label("Shared folders", systemImage: "info.circle")
@@ -42,6 +42,7 @@ struct SharedFoldersSettingsView: View {
                     }
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Shared Folders")

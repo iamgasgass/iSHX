@@ -86,7 +86,7 @@ struct ThinkingRuleEditorView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            Form { ISHXRows {
                 Section("Name") {
                     TextField("Rule name", text: $label)
                         .autocorrectionDisabled()
@@ -133,6 +133,7 @@ struct ThinkingRuleEditorView: View {
                 } footer: {
                     Text("The thinking fields this rule adds to a request at the High level.")
                 }
+            }
             }
             .ishxScreen()
             .navigationTitle(existing == nil ? Text("New Rule") : Text("Edit Rule"))

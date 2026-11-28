@@ -30,12 +30,14 @@ struct BrowserManagementView: View {
     }
 
     var body: some View {
-        List {
+        List { ISHXRows {
             userAgentSection
             viewportSection
             cookiesSection
             domainListSection
         }
+        }
+        .ishxScreen()
         .searchable(text: $searchText, prompt: "Filter by domain")
         .navigationTitle("Browser Settings")
         .navigationBarTitleDisplayMode(.inline)

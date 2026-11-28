@@ -12,7 +12,7 @@ struct RootfsManagementView: View {
     @State private var showFileBrowser = false
 
     var body: some View {
-        List {
+        List { ISHXRows {
             Section("Status") {
                 HStack {
                     // The label used to be a hardcoded Text("Installed"), which
@@ -169,6 +169,7 @@ struct RootfsManagementView: View {
                         .foregroundColor(.secondary)
                 }
             }
+        }
         }
         .ishxScreen()
         .navigationTitle("Rootfs Management")
