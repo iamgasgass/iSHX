@@ -54,12 +54,21 @@ jobs:
 
       - name: Tools
         run: |
-          brew install ninja llvm lld libarchive pkg-config go
+          brew install ninja llvm lld libarchive pkg-config
           # Homebrew LLVM 20+ ships the lld linker as its own formula; the iSH
           # VDSO links with -fuse-ld=lld.
           ld.lld --version
           pip3 install --break-system-packages meson || pip3 install meson
           echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
+
+      # rclone/Tailscale pin go 1.25 (deps/rclone-mobile/go.mod). Go 1.27
+      # changed the encoding/json/v2 experiment that tailscale's vendored
+      # go-json-experiment builds on ("undefined: json.SkipFunc"), so stay on
+      # the version go.mod names rather than Homebrew's newest.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: deps/rclone-mobile/go.mod
+          cache: false
 
       - name: Submodule revisions
         id: rev
