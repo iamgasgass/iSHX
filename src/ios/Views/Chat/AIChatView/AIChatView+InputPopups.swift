@@ -331,7 +331,7 @@ extension AIChatView {
                     .clipShape(shape)
             } else {
                 content
-                    .background(.regularMaterial, in: shape)
+                    .ishxGlass(fallback: .regularMaterial, in: shape)
                     .clipShape(shape)
                     .overlay(
                         shape.strokeBorder(Self.edgeHighlight, lineWidth: 0.5)

@@ -492,13 +492,15 @@ struct QuickCommandButton: View {
                 Text(label)
                     .font(.caption)
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            // iSHX: the app's accent colour (AccentColor), not terminal green.
-            .background(isActive ? Color.accentColor : Color(white: 0.25))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            // iSHX: Liquid Glass keys in the app's accent colour (iOS 26+;
+            // material before), not grey slabs with terminal-green labels.
             .foregroundColor(isActive ? .white : .accentColor)
-            .cornerRadius(6)
+            .contentShape(Capsule())
+            .ishxGlass(in: Capsule(), interactive: true, tint: isActive ? .accentColor : nil)
         }
+        .buttonStyle(.plain)
     }
 }
 

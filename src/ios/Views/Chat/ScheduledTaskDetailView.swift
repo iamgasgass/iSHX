@@ -513,7 +513,7 @@ struct ScheduledTaskDetailView: View {
                 Text(copiedToast)
                     .font(.footnote.weight(.semibold))
                     .padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .ishxGlass(fallback: .ultraThinMaterial, in: Capsule())
                     .padding(.bottom, 24)
                     .transition(.opacity)
             }

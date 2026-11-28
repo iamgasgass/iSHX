@@ -1,44 +1,74 @@
+<div align="center">
+
+<img src="assets/ishx-icon.png" alt="iSHX" width="128" height="128" />
+
 # iSHX
 
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![iSHX iOS](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml/badge.svg)](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml)
+**Un agente AI e una vera shell Linux sull'iPhone, che sa installare [iLoader X](https://github.com/iamgasgass/iLoaderX) senza computer.**
 
-**iSHX** è un fork di [Open Minis](https://github.com/OpenMinis/OpenMinis) (GPLv3)
-rinominato e preparato per una cosa precisa: **installare [iLoader X](https://github.com/iamgasgass/iLoaderX)
-sull'iPhone senza computer, con una sola app**, invece di rootshell + Open Minis.
+[![Build](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml/badge.svg)](https://github.com/iamgasgass/iSHX/actions/workflows/ios.yml)
+[![Release](https://img.shields.io/github/v/release/iamgasgass/iSHX?include_prereleases&style=flat&color=3686EE)](https://github.com/iamgasgass/iSHX/releases)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-3686EE.svg)](LICENSE)
+![iOS](https://img.shields.io/badge/iOS-16%2B-3686EE)
 
-Tutto quello che fa Open Minis resta (agente AI, shell Linux Alpine, offload nativi);
-in più iSHX ha:
+[Scarica](#installare-ishx) · [Installare iLoader X](#installare-iloader-x) · [Novità rispetto a Open Minis](#cosa-cè-in-più) · [Compilare](#compilare)
+
+</div>
+
+---
+
+iSHX è un fork di [Open Minis](https://github.com/OpenMinis/OpenMinis) (GPLv3) con un
+nome, un'icona e un'interfaccia propri. Fa tutto quello che fa Open Minis (modelli
+Claude, GPT, Gemini e altri, una shell Alpine Linux sul dispositivo, skill, memoria,
+integrazione con il sistema) e riunisce in **una sola app** ciò per cui prima servivano
+rootshell e Open Minis: abbinare l'iPhone con se stesso e installare iLoader X.
+
+## Cosa c'è in più
 
 | | |
 |---|---|
-| **`minis-bonjour`** | Bonjour per la shell, secondo la specifica [`src/shared/cli/bonjour.md`](src/shared/cli/bonjour.md). È ciò che permette a siboot di abbinare l'iPhone con se stesso **dentro iSHX** (il codice pubblico di Open Minis, fermo alla 1.15, non lo contiene: è arrivato con la 1.16). |
-| **Programmi `*.wasm` come in rootshell** | `./programma.wasm` gira con un runtime WASI compatibile con l'ABI di rootshell (`rootshell_socket_*`, `rootshell_terminal_*`). Gli annunci mDNS diventano servizi Bonjour pubblicati dall'app, le notifiche OSC 777 diventano notifiche iOS, OSC 52 copia negli appunti. |
-| **`ifconfig`** | Interfacce e indirizzi del dispositivo nel formato BSD di macOS/rootshell, così `ifconfig en0 > ifconfig.txt` funziona. |
-| **Account Apple gratuito** | `iSHX.ipa` chiede solo l'App Group e non ha estensioni (1 solo App ID). iCloud si spegne da solo se la firma non lo concede, invece di far chiudere l'app. |
+| **Liquid Glass** | Interfaccia nativa iOS 26: barre e fogli di sistema, più ogni superficie disegnata a mano (pulsanti flottanti, popup, tasti del terminale) in vetro, nel colore accento dell'app. Su iOS 16–25 resta il materiale classico. |
+| **`minis-bonjour`** | Bonjour per la shell, secondo la specifica [`bonjour.md`](src/shared/cli/bonjour.md): cercare, pubblicare e raggiungere servizi. È ciò che permette a siboot di comparire in *Impostazioni › Modalità sviluppatore › Pair with siboot*. |
+| **Programmi `.wasm` come in rootshell** | `./programma.wasm` gira con un runtime WASI compatibile con l'ABI di rootshell (`rootshell_socket_*`, `rootshell_terminal_*`). Gli annunci mDNS diventano servizi Bonjour dell'app, OSC 777 notifiche iOS, OSC 52 appunti. |
+| **`ifconfig`** | Interfacce e indirizzi nel formato BSD di macOS e rootshell. |
+| **Account Apple gratuito** | `iSHX.ipa` chiede solo l'App Group e non ha estensioni: un solo App ID. iCloud si disattiva da sé se la firma non lo concede, invece di far chiudere l'app. |
+| **Il suo nome ovunque** | Icona, prompt `root@ishx`, `hostname`, schema `ishx://`. I comandi `minis-*`/`apple-*` e i percorsi `/var/minis` restano uguali, così script e skill per Open Minis funzionano così come sono. |
 
-Bundle ID `com.iamgasgass.ishx` · schema URL `ishx://` · iOS 16+ (l'abbinamento sul dispositivo richiede iOS 27).
+<p align="center"><img src="assets/ishx-icons.png" alt="Le icone di iSHX: chiara, scura, Legacy chiara, Legacy scura, colorata" width="640" /></p>
 
-## Installare iLoader X con iSHX
+## Installare iSHX
 
-Servono: **iOS 27 o successivo**, **Wi‑Fi**, **Modalità sviluppatore attiva**,
-[LocalDevVPN](https://apps.apple.com/app/id6755608044) (App Store) e iSHX installata.
+iSHX non è sull'App Store: si installa una volta con un sideloader (SideStore, AltStore,
+Sideloadly, LiveContainer, TrollStore…).
 
-### Metodo A — solo siboot (consigliato)
+| File | Per | Contiene |
+|---|---|---|
+| [**iSHX.ipa**](https://github.com/iamgasgass/iSHX/releases/download/nightly/iSHX.ipa) | account Apple **gratuito** | l'app, senza estensioni né iCloud |
+| [**iSHX-Full.ipa**](https://github.com/iamgasgass/iSHX/releases/download/nightly/iSHX-Full.ipa) | account sviluppatore **a pagamento** | anche condivisione, app File, Live Activity, iCloud, HealthKit, HomeKit, NFC, WeatherKit |
 
-Collega LocalDevVPN, apri il terminale di iSHX ed esegui (una riga):
+Le IPA vengono compilate da [GitHub Actions](https://github.com/iamgasgass/iSHX/actions) a ogni push su `main`.
+
+## Installare iLoader X
+
+Servono **iOS 27**, **Wi‑Fi**, **Modalità sviluppatore** attiva e
+[LocalDevVPN](https://apps.apple.com/app/id6755608044) (App Store).
+Il terminale si apre dall'icona della console in alto a destra › **Shell Terminal**.
+
+### Metodo A · solo siboot (il più semplice)
+
+Collega LocalDevVPN ed esegui:
 
 ```sh
 wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
 ```
 
-siboot usa `minis-bonjour` per comparire in **Impostazioni › Privacy e sicurezza ›
-Modalità sviluppatore › Pair with siboot**: toccalo, inserisci il codice del telefono e il
-codice a 6 cifre, torna in iSHX, poi email, password e codice dell'account Apple.
+Quando siboot lo chiede: *Impostazioni › Privacy e sicurezza › Modalità sviluppatore*,
+in fondo **Pair with siboot**, codice del telefono e codice a 6 cifre; poi, in iSHX,
+email, password e codice dell'account Apple.
 
-### Metodo B — gli stessi comandi di rootshell
+### Metodo B · gli stessi comandi di rootshell
 
-In iSHX, nel terminale, una riga alla volta:
+Una riga alla volta:
 
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/FrizzleM/siboot/main/rootshell/bin/siboot-pair.wasm
@@ -46,280 +76,45 @@ ifconfig en0 > ifconfig.txt
 ./siboot-pair.wasm
 ```
 
-Il 26/11/2026 `siboot-pair.wasm` è stato tolto da FrizzleM/siboot, quindi il `curl`
-risponde 404: non importa, **iSHX ne contiene una copia** (0.4.0, MIT) e
-`./siboot-pair.wasm` parte lo stesso. Poi Impostazioni › Privacy e sicurezza ›
-Modalità sviluppatore › **Pair with siboot**, codice del telefono e codice mostrato
-(arriva anche come notifica). Lascia iSHX aperta: si tiene attiva da sola in background.
-
-Finito l'abbinamento, iSHX non fa il "passaggio a Open Minis" (siboot è nella stessa
-app) e ti stampa il comando successivo:
+Il `curl` risponde 404 (il file è stato tolto da siboot il 26/11/2026): non importa,
+iSHX ne contiene una copia e `./siboot-pair.wasm` parte lo stesso. La prima volta
+consenti l'accesso alla **rete locale**. Poi **Pair with siboot** nelle Impostazioni
+(il codice arriva anche come notifica); non serve "Location Diary": iSHX si tiene attiva
+da sola. Alla fine iSHX stampa il passo successivo, con LocalDevVPN collegata:
 
 ```sh
 wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --pairing-file "$PWD/rp_pairing_file.plist" --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa
 ```
 
-## Installare iSHX
-
-iSHX non è sull'App Store, quindi va installata una volta con un sideloader
-(SideStore, AltStore, Sideloadly, LiveContainer, TrollStore…). Le IPA si trovano in
-[Releases](https://github.com/iamgasgass/iSHX/releases) e negli artifact delle
-[Actions](https://github.com/iamgasgass/iSHX/actions):
-
-- **`iSHX.ipa`** — account Apple **gratuito**: niente estensioni (condividi, File, Live Activity), niente iCloud.
-- **`iSHX-Full.ipa`** — account sviluppatore **a pagamento**: tutte le funzioni.
-
 ## Compilare
 
-Come Open Minis ([BUILDING.md](BUILDING.md)); le patch del kernel iSH di iSHX sono in
-[`deps/patches/ish`](deps/patches/ish) e `deps/build_ish.sh` le applica da solo.
-Il workflow [`.github/workflows/ios.yml`](.github/workflows/ios.yml) compila tutto su un
-runner macOS e pubblica le due IPA. I test del runtime WASM girano anche su Linux:
+Come Open Minis: guida completa in [BUILDING.md](BUILDING.md). Le patch di iSHX al
+kernel iSH sono in [`deps/patches/ish`](deps/patches/ish) e `deps/build_ish.sh` le
+applica da solo. Il workflow [`ios.yml`](.github/workflows/ios.yml) fa tutto su un runner
+macOS (dipendenze, app, due IPA). I test del runtime WASM girano anche su Linux:
 
 ```sh
 CC=clang src/ios/ISHX-Tests/rsw/run.sh
 ```
 
-## Cosa è cambiato rispetto a Open Minis
-
-- Nome visibile, icona, bundle ID, App Group, container iCloud, schema URL (`ishx://`).
-  I nomi dei comandi della shell (`minis-*`, `apple-*`) e i percorsi (`/var/minis`)
-  restano uguali di proposito: script e skill scritti per Open Minis, siboot compreso,
-  funzionano senza modifiche.
-- `src/ios/ISHX/`: `minis-bonjour` (`Bonjour/PeerBridge.swift`), runtime WASM
-  (`WASM/rsw_runtime.c` + wasm3), `ifconfig` e registrazione (`ISHXOffloads.m`),
-  mantenimento in background (`ISHXKeepAlive.swift`).
-- `Shared/SharedContainerStore.swift`: trova l'App Group reale della firma
-  (profilo di provisioning, `ALTAppGroups`) e ripiega su una cartella dell'app;
-  `ISHXCapabilities` spegne iCloud quando manca.
-- `Info.plist`: `NSBonjourServices` con i tipi della specifica.
-
-iSHX non è affiliata a Open Minis, rootshell, siboot o SideInstaller. Licenza: GPLv3,
-come Open Minis; componenti di terzi in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
----
-
-*Sotto, il README originale di Open Minis.*
-
-# OpenMinis
-
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Platforms](https://img.shields.io/badge/Platforms-iOS%20%7C%20Android-lightgrey.svg)](#beta-programme)
-
-**Your private, on-device AI agent.**
-
-OpenMinis brings leading models — Claude, GPT, Gemini and more — into a native
-mobile experience, and gives them a real computer to work with: a full Linux
-shell running on your device, browser automation, extensible skills, persistent
-memory, and deep system integration.
-
-It is free, and fully open source.
-
-**We believe that in the age of AI, technical design and code are no longer
-where a product's advantage lies. The best agent emerges from a tight feedback
-loop with the people who use it — their expectations and their reports are
-what converge on the product.**
-
-Official website: **[openminis.app](https://openminis.app)**
-
-<a href="https://apps.apple.com/app/id6759188481">
-  <img alt="Download on the App Store" height="48" src="assets/badge-appstore.svg" />
-</a>
-&nbsp;
-<a href="https://github.com/OpenMinis/OpenMinis/releases">
-  <img alt="Get the APK on GitHub" height="48" src="assets/badge-android.svg" />
-</a>
-
-![Minis on iOS — deep research, chat, agent runtime, integrations, iCloud sync and granular permissions](assets/screenshots.png)
-
----
-
-## What it does
-
-| | |
-|---|---|
-| **Bring your own model** | Claude, GPT, Gemini and other providers, via your own API keys or account sign-in. |
-| **A real Linux shell** | A sandboxed Alpine Linux environment runs on-device — the agent can install packages, run scripts, and work with real files. |
-| **Device integration** | Health, Calendar, Reminders, Contacts, HomeKit, Bluetooth, Clipboard, Media, Alarms and more, exposed to the agent as tools. |
-| **Browser automation** | The agent can browse and interact with the web on your behalf. |
-| **Skills & memory** | Extensible skills plus persistent memory across sessions. |
-| **Workspaces** | Organise work into separate contexts, addressable via `minis://workspace/`. |
-| **Native offloads** | Heavy or platform-specific work is handed to native code instead of the sandbox. |
-
----
-
-## What you can do with Minis
-
-A few things people actually use it for:
-
-- **Photograph a meal, log the nutrition** — Minis identifies the dishes, estimates
-  calories and macros, and writes them to Apple Health.
-- **Wake up to your timeline** — Shortcuts triggers Minis to fetch your X timeline,
-  summarise it, synthesise speech, and play it as your alarm.
-- **Turn group chatter into tasks** — pull messages from a Telegram group, extract
-  bugs and action items, deduplicate them, and file them into Apple Reminders.
-- **Mount your Obsidian vault** — research, clean up and write Markdown notes back
-  into the vault as a normal workspace.
-- **Share anything into a calendar event** — send a page or message to Minis via the
-  iOS Share Sheet and it creates the event, time and place included.
-
-**→ [OpenMinis/AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)** — a curated,
-community-contributed collection of use cases and workflows across health,
-productivity, research, finance and developer tooling.
-
----
-
-## Skills
-
-A **skill** is a folder with a `SKILL.md` file — instructions, and optionally scripts,
-references and assets — that the agent loads on demand when a request matches it.
-Metadata stays in context for triggering; the body and bundled resources load only
-when the skill is actually used.
-
-Minis has its own tool system, but it does not require skills written specifically
-for it: **skills built for Claude, Codex, OpenClaw or Hermes Agent generally run in
-Minis as-is.** Skills that have been adapted to Minis' tools simply run better —
-they can reach the Linux shell, device integrations and native offloads directly.
-
-**→ [OpenMinis/MinisSkills](https://github.com/OpenMinis/MinisSkills)** — skills
-adapted for Minis alongside ones built for it from scratch, covering TTS, search,
-media downloads, health analysis, cloud APIs and more.
-
----
-
-## Press
-
-> "the most impressive indie app I've seen in a while"
->
-> — Federico Viticci, [**Open Minis Is the iOS Agent I Wish Siri AI Could Be**](https://www.macstories.net/reviews/open-minis-is-the-ios-agent-i-wish-siri-ai-could-be/),
-> MacStories (July 2026)
-
-> "在很大程度上实现甚至局部超越了 Apple Intelligence"
->
-> — Ye Han, [**这可能是 iPhone 最强 Agent 软件，没有之一 丨Open Minis 入门指南**](https://zhuanlan.zhihu.com/p/2045570157783807562),
-> 知乎 / Zhihu (June 2026)
-
-> "可能是 iOS 端最强 AI Agent"
->
-> — [**Open Minis：可能是 iOS 端最强 AI Agent**](https://www.appinn.com/open-minis/),
-> 小众软件 / Appinn (March 2026)
-
----
-
-## Beta programme
-
-App Store releases can lag behind: every update waits on review, and we hold
-builds back when stability warrants it. The TestFlight build is where fixes
-and new features land first.
-
-**→ [Join the TestFlight beta](https://testflight.apple.com/join/3BdkA5c3)**
-
-On Android, the [releases page](https://github.com/OpenMinis/OpenMinis/releases)
-always carries the latest APK.
-
----
-
-## Building from source
-
-Minis ships a Linux sandbox inside the app, so the native dependencies (iSH on
-iOS, PRoot on Android, FFmpeg, LAME, rclone) and the Alpine rootfs are **built
-from source** rather than committed as binaries.
-
-**→ See [BUILDING.md](BUILDING.md) for the full first-build guide.**
-
-The short version:
-
-```sh
-git clone --recurse-submodules https://github.com/OpenMinis/OpenMinis.git
-cd OpenMinis
-
-# iOS  — needs Go 1.25+ and Xcode's Metal Toolchain
-#        (xcodebuild -downloadComponent MetalToolchain)
-#        order matters: FFmpeg links against LAME
-./deps/build_lame.sh && ./deps/build_ffmpeg.sh
-./deps/build_ish.sh && ./deps/prepare_alpine_rootfs.sh
-./deps/build_rclone_ios.sh
-open src/ios/Minis.xcodeproj
-
-# Android — needs NDK r28+, Go 1.25+ and gomobile
-./deps/build_proot.sh && ./scripts/prepare_android_sandbox.sh
-./deps/build_rclone_android.sh
-mkdir -p src/android/app/libs && cp deps/build/rclone/rclone.aar src/android/app/libs/
-cd src/android && ./gradlew :app:assembleDebug
-```
-
-`BUILDING.md` covers the toolchain requirements per platform, the build-time
-customization templates, and a troubleshooting section for the failure modes
-you are most likely to hit.
-
----
-
-## Repository layout
+### Dove sta il codice di iSHX
 
 ```
-src/ios/          iOS app (Swift / SwiftUI) + share, widget and file-provider extensions
-src/android/      Android app (Kotlin / Compose) + JNI native code
-src/shared/       Assets shared by both platforms
-deps/             Native dependency build scripts and vendored sources
-docs/specs/       Architecture and interface specifications
-scripts/          Rootfs preparation and developer tooling
+src/ios/ISHX/Bonjour/PeerBridge.swift   minis-bonjour (Network.framework)
+src/ios/ISHX/WASM/                      runtime WASM compatibile rootshell + wasm3
+src/ios/ISHX/ISHXOffloads.m             ifconfig, *.wasm, registrazione dei comandi
+src/ios/ISHX/ISHXGlass.swift            Liquid Glass con ripiego per iOS 16–25
+src/ios/ISHX/ISHXKeepAlive.swift        resta attiva mentre abbini nelle Impostazioni
+src/ios/Shared/SharedContainerStore.swift   App Group reale della firma, iCloud solo se concesso
+deps/patches/ish/                       tabella degli offload a 64, "*.wasm", ifconfig
 ```
 
----
+## Crediti e licenza
 
-## Acknowledgements
+iSHX è distribuita con licenza **GPLv3**, come Open Minis da cui deriva. Grazie a
+[Open Minis](https://github.com/OpenMinis/OpenMinis), [iSH](https://github.com/ish-app/ish),
+[wasm3](https://github.com/wasm3/wasm3) (MIT), [siboot](https://github.com/FrizzleM/siboot)
+di FrizzleM (MIT) e all'ABI WASM documentata da [rootshell](https://github.com/kitknox/rootshell) (MIT).
+Elenco completo in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 
-OpenMinis stands on a great deal of open-source work. Our thanks to the
-maintainers of these projects — the full inventory, with versions and license
-terms, is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
-**The sandbox** — the heart of the product:
-
-- **[iSH](https://github.com/ish-app/ish)** (GPLv3) — Linux usermode emulation on
-  iOS. We run [an ARM64 fork](https://github.com/OpenMinis/ish-arm64).
-- **[PRoot](https://github.com/termux/proot)** (GPLv2) — user-space chroot for the
-  Android sandbox, via [our fork](https://github.com/OpenMinis/proot);
-  **[talloc](https://talloc.samba.org)** (LGPLv3+) underpins it.
-- **[Alpine Linux](https://alpinelinux.org)** — the minirootfs the sandbox boots.
-
-**Media & text** — [FFmpeg](https://ffmpeg.org) (LGPL-2.1+),
-[LAME](https://lame.sourceforge.io) (LGPL), [cppjieba](https://github.com/yanyiwu/cppjieba) (MIT),
-[KaTeX](https://katex.org) (MIT).
-
-**iOS** — [SwiftAnthropic](https://github.com/jamesrochabrun/SwiftAnthropic),
-[SwiftMath](https://github.com/mgriebling/SwiftMath),
-[RealTimeCutVADLibrary](https://github.com/helloooideeeeea/RealTimeCutVADLibrary) (all MIT),
-[swift-cmark](https://github.com/swiftlang/swift-cmark) (BSD-2-Clause), and the
-Apple / Swift Server Workgroup packages (Apache-2.0).
-
-**Android** — [AndroidX & Jetpack Compose](https://developer.android.com/jetpack),
-[OkHttp](https://square.github.io/okhttp/), [Coil](https://coil-kt.github.io/coil/),
-[kotlinx](https://github.com/Kotlin) serialization & coroutines,
-[multiplatform-markdown-renderer](https://github.com/mikepenz/multiplatform-markdown-renderer),
-[Reorderable](https://github.com/Calvin-LL/Reorderable), [ACRA](https://github.com/ACRA/acra)
-(all Apache-2.0), and [Shizuku](https://github.com/RikkaApps/Shizuku-API) (MIT).
-
----
-
-## License
-
-OpenMinis is licensed under the **[GNU General Public License v3.0](LICENSE)**.
-
-The app links GPL-licensed components — [iSH](https://github.com/OpenMinis/ish-arm64)
-(GPLv3) and [PRoot](https://github.com/OpenMinis/proot) (GPLv2) — so the combined
-work is distributed under GPLv3. Bundled third-party licenses are listed in
-[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
-
----
-
-## Community
-
-- **Telegram**: [Join the group](https://t.me/+2NzhOJuzRyI1YmM1)
-- **Issues**: Bug reports, feature requests and discussion via
-  [GitHub Issues](https://github.com/OpenMinis/OpenMinis/issues)
-
-This repository is a mirror of a private development tree, so it **does not
-accept pull requests** — there is nowhere for them to land. Issues are the way
-to shape the product, and [AwesomeMinis](https://github.com/OpenMinis/AwesomeMinis)
-and [MinisSkills](https://github.com/OpenMinis/MinisSkills) both do take
-contributions. See [CONTRIBUTING.md](CONTRIBUTING.md).
+iSHX non è affiliata a Open Minis, rootshell, siboot, SideInstaller o Apple.

@@ -34,6 +34,7 @@ struct TerminalKeyboardAccessory: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
+            ISHXGlassGroup(spacing: 10) {
             HStack(spacing: 10) {
                 // Keyboard toggle — shows/hides the software keyboard.
                 // The label reflects actual software keyboard visibility.
@@ -126,9 +127,11 @@ struct TerminalKeyboardAccessory: View {
                 }
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
+            }
         }
-        .background(Color(white: 0.12))
+        // iSHX: no opaque strip; the glass keys float over the terminal.
+        .background(Color.black.opacity(0.001))
     }
 
     private func sendArrow(_ direction: ArrowDirection) {
