@@ -30,11 +30,20 @@ extension ContentView {
         listIsEmpty && !showSearchBar && providerStore.modelGroups.isEmpty
     }
 
+    /// iSHX: with the terminal window added, the checklist can be taller than
+    /// a small iPhone's screen; then it scrolls instead of being cut off.
     var emptyState: some View {
+        ViewThatFits(in: .vertical) {
+            emptyStateContent
+            ScrollView { emptyStateContent.padding(.vertical, 24) }
+        }
+    }
+
+    private var emptyStateContent: some View {
         let hasProviders = !providerStore.instances.isEmpty
         let hasGroups = !providerStore.modelGroups.isEmpty
 
-        return VStack(spacing: 32) {
+        return VStack(spacing: 22) {
             Spacer()
             // App icon / hero: iSHX's own icon, as iLoader X shows its own.
             Image("ISHXLogo")
@@ -42,7 +51,7 @@ extension ContentView {
                 .interpolation(.high)
                 .frame(width: 88, height: 88)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .shadow(color: Color.accentColor.opacity(0.45), radius: 18, y: 6)
+                .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
                 .padding(.bottom, 4)
 
             VStack(spacing: 8) {
@@ -53,6 +62,11 @@ extension ContentView {
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
+
+            // iSHX: the shell, one tap away, as a macOS Terminal window.
+            ISHXTerminalWindowCard { showTerminal = true }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: 400)
 
             // Setup steps
             VStack(spacing: 16) {
