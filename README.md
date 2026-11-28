@@ -11,7 +11,7 @@
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-3686EE.svg)](LICENSE)
 ![iOS](https://img.shields.io/badge/iOS-16%2B-3686EE)
 
-[Scarica](#installare-ishx) · [Installare iLoader X](#installare-iloader-x) · [Novità rispetto a Open Minis](#cosa-cè-in-più) · [Compilare](#compilare)
+[Sito](https://iamgasgass.github.io/iSHX/) · [Scarica](#installare-ishx) · [Installare iLoader X](#installare-iloader-x) · [Novità rispetto a Open Minis](#cosa-cè-in-più) · [Compilare](#compilare)
 
 </div>
 
@@ -47,6 +47,9 @@ Sideloadly, LiveContainer, TrollStore…).
 | [**iSHX-Full.ipa**](https://github.com/iamgasgass/iSHX/releases/download/nightly/iSHX-Full.ipa) | account sviluppatore **a pagamento** | anche condivisione, app File, Live Activity, iCloud, HealthKit, HomeKit, NFC, WeatherKit |
 
 Le IPA vengono compilate da [GitHub Actions](https://github.com/iamgasgass/iSHX/actions) a ogni push su `main`.
+Con SideStore o AltStore puoi aggiungere la sorgente `https://iamgasgass.github.io/iSHX/ishx.json`:
+ogni nuova build arriva come aggiornamento. Tutti i passaggi sono anche sul
+[sito di installazione](https://iamgasgass.github.io/iSHX/install.html).
 
 ## Installare iLoader X
 

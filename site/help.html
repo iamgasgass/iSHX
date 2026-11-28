@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iSHX Help</title>
+<meta name="description" content="Fixes for pairing, installing and the shell in iSHX.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08080a">
+<meta property="og:site_name" content="iSHX">
+<meta property="og:title" content="iSHX: an AI agent and a real Linux shell on your iPhone">
+<meta property="og:description" content="Pairs your iPhone with itself and installs iLoader X, with no computer.">
+<meta property="og:image" content="https://iamgasgass.github.io/iSHX/icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/img/app-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.className = "js";</script>
+<script src="assets/i18n-it.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iSHX</a>
+    <nav class="nav-links" id="navLinks" aria-label="Site">
+      <a href="index.html#features" data-i18n="nav.features">Features</a>
+      <a href="index.html#iloaderx">iLoader X</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="help.html" data-i18n="nav.help">Help</a>
+      <a href="https://github.com/iamgasgass/iSHX" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+    <button type="button" class="nav-menu" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><svg class="icon"><use href="assets/icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="page-head">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap" style="position:relative">
+      <p class="num"><b>01</b><span data-i18n="nav.help">Help</span></p>
+      <h1 class="headline" data-i18n="hp.title">When something doesn't work</h1>
+      <p class="lead" data-i18n="hp.lead">The usual snags, and what to do. Still stuck? <a href="https://github.com/iamgasgass/iSHX/issues">Open an issue</a> with what the shell printed.</p>
+    </div>
+  </section>
+  <section class="section" style="border-top:0;padding-top:24px">
+    <div class="wrap faq">
+      <details id="no-pair"><summary data-i18n="hp.1q">"Pair with siboot" doesn't appear in Settings</summary><ul data-i18n="hp.1"><li>Allow Local Network: Settings › Privacy &amp; Security › Local Network › iSHX.</li><li>Stay on Wi‑Fi and keep iSHX open; it keeps itself running in the background while you're in Settings.</li><li>Developer Mode must be on, and the iPhone on iOS 27.</li><li>In the shell, <code>minis-bonjour list</code> should show an advertisement in state <code>ready</code>.</li></ul></details>
+      <details id="curl-404"><summary data-i18n="hp.2q">curl says 404 for siboot-pair.wasm</summary><p data-i18n="hp.2">Expected: the file was removed from siboot. Run <code>./siboot-pair.wasm</code> anyway; iSHX uses its own copy.</p></details>
+      <details id="ifconfig"><summary data-i18n="hp.3q">ifconfig.txt is empty, or has no address</summary><p data-i18n="hp.3">Turn Wi‑Fi on and run <code>ifconfig en0 &gt; ifconfig.txt</code> again. <code>ifconfig -l</code> lists the interfaces iOS shows.</p></details>
+      <details id="install-fails"><summary data-i18n="hp.4q">Installing iSHX fails with a free account</summary><p data-i18n="hp.4">Use <b>iSHX.ipa</b>, not iSHX-Full.ipa: the full build asks for entitlements only a paid membership can sign. A free account also allows 10 App IDs a week and 3 apps at once; LiveContainer avoids the second limit.</p></details>
+      <details id="code"><summary data-i18n="hp.5q">I can't see the pairing code while in Settings</summary><p data-i18n="hp.5">It arrives as a notification: allow notifications for iSHX. It's also in the shell when you switch back.</p></details>
+      <details id="vpn"><summary data-i18n="hp.6q">siboot can't reach the iPhone</summary><p data-i18n="hp.6">Connect LocalDevVPN before running siboot, and keep it connected until iLoader X is installed.</p></details>
+      <details id="icloud"><summary data-i18n="hp.7q">Where is iCloud sync?</summary><p data-i18n="hp.7">Only in iSHX-Full.ipa signed with a paid account. The free build hides it rather than crash.</p></details>
+      <details id="prompt"><summary data-i18n="hp.8q">The prompt still says root@minis</summary><p data-i18n="hp.8">Close the terminal and open it again: iSHX rewrites the prompt at launch. A prompt you set yourself is left alone.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iSHX</a>
+    <div class="foot-links">
+      <a href="https://github.com/iamgasgass/iSHX" target="_blank" rel="noopener">GitHub</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="help.html" data-i18n="nav.help">Help</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+      <a href="https://github.com/iamgasgass/iLoaderX" target="_blank" rel="noopener">iLoader X</a>
+    </div>
+    <p style="margin:0;width:100%" data-i18n="foot.note">iSHX is a GPLv3 fork of Open Minis. Not affiliated with Open Minis, rootshell, siboot or Apple.</p>
+  </div>
+</footer>
+</body>
+</html>

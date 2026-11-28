@@ -1,0 +1,82 @@
+name: Deploy the install site
+
+# Publishes site/ (the install site and the AltStore / SideStore source
+# ishx.json) to GitHub Pages: https://iamgasgass.github.io/iSHX/
+#
+# One-time setup: Settings › Pages › Build and deployment › Source:
+# "GitHub Actions".
+#
+# Runs on changes to site/, and after every iOS build on main so the source
+# carries the nightly IPA's real size, date and version.
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["iSHX iOS"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Fill the source from the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, re
+          src = json.load(open("site/ishx.json"))
+          v = src["apps"][0]["versions"][0]
+          try:
+              rel = json.loads(subprocess.check_output(
+                  ["gh", "api", "repos/${{ github.repository }}/releases/tags/nightly"], text=True))
+              asset = next(a for a in rel["assets"] if a["name"] == "iSHX.ipa")
+              v["size"] = asset["size"]
+              v["date"] = rel["published_at"]
+              sha = re.search(r"\(([0-9a-f]{7,})\)", rel.get("body") or "")
+              ver = re.search(r"iSHX ([0-9][0-9.]*)", rel.get("body") or "")
+              if ver: v["version"] = ver.group(1)
+              # A build number that grows with each nightly, so sideloaders offer the update.
+              v["buildVersion"] = rel["published_at"][:19].replace("-", "").replace(":", "").replace("T", "")
+              if sha: v["localizedDescription"] = f"Nightly build from main ({sha.group(1)})."
+          except Exception as e:
+              print("no nightly release yet:", e)
+          json.dump(src, open("site/ishx.json", "w"), indent=2, ensure_ascii=False)
+          print(json.dumps(v, indent=2))
+          PY
+
+      - name: Assemble the site
+        run: |
+          cp -R site _site
+          cp site/index.html _site/404.html
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

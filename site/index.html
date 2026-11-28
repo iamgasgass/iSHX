@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iSHX: an AI agent and a real Linux shell on your iPhone</title>
+<meta name="description" content="iSHX is an on-device AI agent with a real Alpine Linux shell for iPhone and iPad. It pairs your iPhone with itself and installs iLoader X, with no computer.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#08080a">
+<meta property="og:site_name" content="iSHX">
+<meta property="og:title" content="iSHX: an AI agent and a real Linux shell on your iPhone">
+<meta property="og:description" content="Pairs your iPhone with itself and installs iLoader X, with no computer.">
+<meta property="og:image" content="https://iamgasgass.github.io/iSHX/icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/favicon-192.png">
+<link rel="apple-touch-icon" href="assets/img/app-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.className = "js";</script>
+<script src="assets/i18n-it.js" defer></script>
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iSHX</a>
+    <nav class="nav-links" id="navLinks" aria-label="Site">
+      <a href="index.html#features" data-i18n="nav.features">Features</a>
+      <a href="index.html#iloaderx">iLoader X</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="help.html" data-i18n="nav.help">Help</a>
+      <a href="https://github.com/iamgasgass/iSHX" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button></div>
+    <button type="button" class="nav-menu" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><svg class="icon"><use href="assets/icons.svg#menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <img class="hero-icon rise" src="assets/img/app-icon.png" width="84" height="84" alt="iSHX">
+        <h1 class="display rise grad" style="--i:1">iSHX.</h1>
+        <p class="lead rise" style="--i:2" data-i18n="hero.lead">An AI agent and a real Linux shell on your iPhone. It pairs the iPhone with itself and installs <a href="https://github.com/iamgasgass/iLoaderX">iLoader X</a>: no computer, one app.</p>
+        <div class="hero-actions rise" style="--i:3">
+          <a class="btn btn-lg btn-primary" href="install.html"><svg class="icon"><use href="assets/icons.svg#install"/></svg><span data-i18n="cta.install">Install iSHX</span></a>
+          <a class="btn btn-lg btn-secondary" href="https://github.com/iamgasgass/iSHX" target="_blank" rel="noopener"><svg class="icon"><use href="assets/icons.svg#github"/></svg>GitHub</a>
+        </div>
+        <div class="hero-meta rise" style="--i:4">
+          <span class="chip" data-version>…</span>
+          <span class="chip"><b>iOS 16+</b> · <span data-i18n="hero.ios27">pairs itself on iOS 27</span></span>
+          <span class="chip"><span data-i18n="hero.free">Free</span> · GPLv3</span>
+        </div>
+      </div>
+
+      <div class="mac rise" style="--i:2" role="img" aria-label="The iSHX shell pairing the iPhone with itself" data-i18n-attr="aria-label:demo.label">
+        <div class="mac-bar" aria-hidden="true"><i></i><i></i><i></i><span>root@ishx — -sh — 80×24</span></div>
+        <div class="mac-body" id="demo" aria-hidden="true"><span class="d">Welcome to iSHX · Alpine Linux aarch64</span>
+<span class="p">root@ishx:~#</span> ./siboot-pair.wasm
+<span class="acc">iSHX</span> runs siboot-pair as rootshell would.
+<span class="ok">✓</span> Paired.
+<span class="p">root@ishx:~#</span> <span class="cursor"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>01</b><span data-i18n="f.eyebrow">Capabilities</span></p>
+        <h2 class="headline" data-i18n="f.title">Everything Open Minis does, and the missing pieces</h2>
+        <p class="lead" data-i18n="f.lead">iSHX is a fork of Open Minis with its own name, icon and interface. On top of the agent and the shell it adds what on-device sideloading needed.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card wide" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#bubble"/></svg></div>
+          <h3 class="title" data-i18n="f.agent.t">An agent that does the work</h3>
+          <p data-i18n="f.agent">Claude, GPT, Gemini, DeepSeek, local models and more. It reads and writes files, runs commands, browses, and uses your Calendar, Reminders, Health, Photos and Shortcuts, with skills and memory.</p>
+        </article>
+        <article class="card" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#terminal"/></svg></div>
+          <h3 class="title" data-i18n="f.shell.t">A real Linux shell</h3>
+          <p data-i18n="f.shell">Alpine Linux on iSH, with apk, Python, git and Node. Open it from the home screen's Terminal window.</p>
+        </article>
+        <article class="card" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#bolt"/></svg></div>
+          <h3 class="title">minis-bonjour <span class="tag" data-i18n="tag.new">new</span></h3>
+          <p data-i18n="f.bonjour">Find, publish and reach Bonjour services from the shell. It is what lets siboot appear as <b>Pair with siboot</b> in Settings.</p>
+        </article>
+        <article class="card" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#box"/></svg></div>
+          <h3 class="title" data-i18n="f.wasm.t">rootshell's WASM programs <span class="tag">new</span></h3>
+          <p data-i18n="f.wasm"><code>./tool.wasm</code> runs as in rootshell: WASI plus its socket ABI. mDNS turns into Bonjour, OSC 777 into notifications.</p>
+        </article>
+        <article class="card" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#lock"/></svg></div>
+          <h3 class="title" data-i18n="f.free.t">A free Apple account is enough</h3>
+          <p data-i18n="f.free">iSHX.ipa asks only for an App Group and ships no extensions: one App ID. Features a free account can't sign switch themselves off.</p>
+        </article>
+        <article class="card wide" data-reveal>
+          <div class="glyph"><svg class="icon"><use href="assets/icons.svg#star"/></svg></div>
+          <h3 class="title">Liquid Glass</h3>
+          <p data-i18n="f.glass">Native iOS 26 design: bars, sheets, every list row, the terminal's keys and the home's cards are glass, on the system's own black in Dark Mode and light in Light Mode.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="iloaderx">
+    <div class="wrap split">
+      <div data-reveal>
+        <p class="num"><b>02</b><span data-i18n="ix.eyebrow">iLoader X, without a computer</span></p>
+        <h2 class="headline" data-i18n="ix.title">One app instead of rootshell and Open Minis</h2>
+        <p class="lead" data-i18n="ix.lead">siboot pairs the iPhone with itself and installs iLoader X, which then installs SideStore or LiveContainer. iSHX runs both halves: the pairing and the install.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="install.html#iloaderx"><span data-i18n="ix.cta">See the steps</span><svg class="icon"><use href="assets/icons.svg#arrow"/></svg></a>
+        </div>
+      </div>
+      <ol class="steps" data-reveal>
+        <li><div><h3 class="title" data-i18n="ix.1t">Connect LocalDevVPN</h3><p data-i18n="ix.1">A free App Store app that gives the iPhone a tunnel to itself.</p></div></li>
+        <li><div><h3 class="title" data-i18n="ix.2t">Run one line in iSHX's shell</h3><p data-i18n="ix.2">siboot, or rootshell's own three lines: both work as written.</p></div></li>
+        <li><div><h3 class="title" data-i18n="ix.3t">Tap Pair with siboot</h3><p data-i18n="ix.3">Settings › Privacy &amp; Security › Developer Mode, the phone's passcode and the 6-digit code.</p></div></li>
+        <li><div><h3 class="title" data-i18n="ix.4t">Open iLoader X</h3><p data-i18n="ix.4">Signed with your Apple account and on the home screen, ready to install SideStore.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="models">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>03</b><span data-i18n="m.eyebrow">Models</span></p>
+        <h2 class="headline" data-i18n="m.title">Bring the model you like</h2>
+        <p class="lead" data-i18n="m.lead">Your own API key, or sign in where the provider allows it. Local servers on your network work too.</p>
+      </div>
+      <div class="chips" data-reveal>
+        <span class="chip">Anthropic</span><span class="chip">OpenAI</span><span class="chip">Google Gemini</span><span class="chip">xAI</span>
+        <span class="chip">OpenRouter</span><span class="chip">DeepSeek</span><span class="chip">Qwen · DashScope</span><span class="chip">Kimi · Moonshot</span>
+        <span class="chip">MiniMax</span><span class="chip">Mistral</span><span class="chip">Groq</span><span class="chip">SiliconFlow</span>
+        <span class="chip">Ollama</span><span class="chip">vLLM</span><span class="chip">LiteLLM</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="start">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>04</b><span data-i18n="s.eyebrow">Getting started</span></p>
+        <h2 class="headline" data-i18n="s.title">Three steps, then talk to it</h2>
+      </div>
+      <ol class="steps grid grid-3" data-reveal>
+        <li><div><h3 class="title" data-i18n="s.1t">Install iSHX</h3><p data-i18n="s.1">Once, with SideStore, AltStore, LiveContainer or Sideloadly. <a href="install.html">How</a></p></div></li>
+        <li><div><h3 class="title" data-i18n="s.2t">Add a provider</h3><p data-i18n="s.2">An API key or a sign-in, then pick the models to use.</p></div></li>
+        <li><div><h3 class="title" data-i18n="s.3t">Start a chat or open the shell</h3><p data-i18n="s.3">Ask in plain words, or tap the Terminal window on the home screen.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="hood">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>05</b><span data-i18n="h.eyebrow">Under the hood</span></p>
+        <h2 class="headline" data-i18n="h.title">Native where it counts</h2>
+        <p class="lead" data-i18n="h.lead">The shell's commands are answered by the app itself, so a Linux program reaches what iOS keeps for apps.</p>
+      </div>
+      <div class="grid grid-2">
+        <article class="card" data-reveal><h3 class="title"><code>minis-bonjour advertise</code></h3><p data-i18n="h.1">Publishes a service from the app and forwards each connection into the shell. NSBonjourServices declares the 29 types of the shared spec.</p></article>
+        <article class="card" data-reveal><h3 class="title"><code>./siboot-pair.wasm</code></h3><p data-i18n="h.2">wasm3 with WASI Preview 1 and rootshell_socket_*. iSHX carries siboot-pair 0.4.0, since its download is gone.</p></article>
+        <article class="card" data-reveal><h3 class="title"><code>ifconfig en0</code></h3><p data-i18n="h.3">The device's interfaces in the BSD format macOS and rootshell print.</p></article>
+        <article class="card" data-reveal><h3 class="title"><code>ishx://</code></h3><p data-i18n="h.4">Open workspaces, chats and settings from Shortcuts or a link. The shell's own commands keep their minis-* names, so every Open Minis script works.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>06</b><span data-i18n="t.eyebrow">Native tools</span></p>
+        <h2 class="headline" data-i18n="t.title">Your iPhone, within reach of the agent</h2>
+      </div>
+      <div class="chips" data-reveal>
+        <span class="chip">Health</span><span class="chip">Calendar</span><span class="chip">Reminders</span><span class="chip">HomeKit</span>
+        <span class="chip">Contacts</span><span class="chip">Photos</span><span class="chip">Files</span><span class="chip">Maps</span>
+        <span class="chip">Shortcuts</span><span class="chip">Notifications</span><span class="chip">Bluetooth</span><span class="chip">Clipboard</span>
+        <span class="chip">Media</span><span class="chip">Alarms</span><span class="chip">Bonjour</span><span class="chip">Device</span>
+      </div>
+      <p class="note" data-reveal data-i18n="t.note">With a free Apple account, HealthKit records, HomeKit, iCloud, push and WeatherKit need <b>iSHX-Full.ipa</b> and a paid membership; the rest works.</p>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head" data-reveal>
+        <p class="num"><b>07</b>FAQ</p>
+        <h2 class="headline" data-i18n="q.title">Questions</h2>
+      </div>
+      <div class="faq">
+        <details id="q-computer"><summary data-i18n="q.1q">Do I need a computer?</summary><p data-i18n="q.1">Only to install iSHX the first time, unless you already have SideStore, AltStore, LiveContainer or TrollStore. After that, iSHX pairs and installs iLoader X on the iPhone.</p></details>
+        <details id="q-ios"><summary data-i18n="q.2q">Which iOS?</summary><p data-i18n="q.2">iSHX runs from iOS 16. The iPhone pairs with itself from iOS 27; earlier, siboot can use a pairing file made on a computer.</p></details>
+        <details id="q-minis"><summary data-i18n="q.3q">How is it different from Open Minis?</summary><p data-i18n="q.3">It is Open Minis with minis-bonjour, rootshell-compatible WASM, ifconfig, a free-account build, Liquid Glass throughout and its own identity. It is not affiliated with Open Minis.</p></details>
+        <details id="q-both"><summary data-i18n="q.4q">Can I keep Open Minis installed too?</summary><p data-i18n="q.4">Yes: different bundle ID, App Group and URL scheme (ishx://).</p></details>
+        <details id="q-safe"><summary data-i18n="q.5q">Where does my Apple account go?</summary><p data-i18n="q.5">To Apple, from siboot running on your iPhone, to sign iLoader X. iSHX sends it nowhere else.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <img class="hero-icon" style="margin:0 auto 22px" src="assets/img/app-icon.png" width="84" height="84" alt="">
+      <h2 class="headline" data-i18n="band.title">Get iSHX</h2>
+      <p class="lead" style="margin-inline:auto" data-i18n="band.lead">Free and open source, built by GitHub Actions from every change.</p>
+      <div class="hero-actions">
+        <a class="btn btn-lg btn-primary" href="install.html"><svg class="icon"><use href="assets/icons.svg#install"/></svg><span data-i18n="cta.install">Install iSHX</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <a class="brand" href="index.html"><img src="assets/img/favicon-192.png" width="30" height="30" alt="">iSHX</a>
+    <div class="foot-links">
+      <a href="https://github.com/iamgasgass/iSHX" target="_blank" rel="noopener">GitHub</a>
+      <a href="install.html" data-i18n="nav.install">Install</a>
+      <a href="help.html" data-i18n="nav.help">Help</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy</a>
+      <a href="https://github.com/iamgasgass/iLoaderX" target="_blank" rel="noopener">iLoader X</a>
+    </div>
+    <p style="margin:0;width:100%" data-i18n="foot.note">iSHX is a GPLv3 fork of Open Minis. Not affiliated with Open Minis, rootshell, siboot or Apple.</p>
+  </div>
+</footer>
+</body>
+</html>

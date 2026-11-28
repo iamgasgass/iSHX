@@ -1,0 +1,42 @@
+{
+  "name": "iSHX",
+  "identifier": "com.iamgasgass.ishx.source",
+  "subtitle": "An AI agent and a real Linux shell, that installs iLoader X",
+  "description": "The source for iSHX, a GPLv3 fork of Open Minis. Not affiliated with Open Minis.",
+  "iconURL": "https://iamgasgass.github.io/iSHX/icon.png",
+  "headerURL": "https://iamgasgass.github.io/iSHX/icon.png",
+  "website": "https://iamgasgass.github.io/iSHX/",
+  "tintColor": "#3686EE",
+  "apiVersion": "v2",
+  "apps": [
+    {
+      "bundleIdentifier": "com.iamgasgass.ishx",
+      "name": "iSHX",
+      "developerName": "iamgasgass",
+      "subtitle": "AI agent, Linux shell, iLoader X with no computer.",
+      "localizedDescription": "iSHX is an on-device AI agent with a real Alpine Linux shell. It pairs the iPhone with itself (iOS 27) and installs iLoader X, with no computer: siboot runs inside it, and rootshell's siboot-pair.wasm too.\n\nThis is the free-account build (iSHX.ipa): no app extensions, no iCloud. A fork of Open Minis (GPLv3), not affiliated with it.",
+      "iconURL": "https://iamgasgass.github.io/iSHX/icon.png",
+      "tintColor": "#3686EE",
+      "category": "developer",
+      "screenshotURLs": [],
+      "versions": [
+        {
+          "version": "1.15",
+          "buildVersion": "1",
+          "date": "2026-11-28T00:00:00Z",
+          "localizedDescription": "Nightly build from main.",
+          "downloadURL": "https://github.com/iamgasgass/iSHX/releases/download/nightly/iSHX.ipa",
+          "size": 0,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": ["com.apple.security.application-groups"],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "iSHX uses the local network to pair this iPhone with itself (siboot, iLoader X), to find and reach Bonjour services for the shell, and to talk to locally hosted services."
+        }
+      }
+    }
+  ],
+  "news": []
+}
