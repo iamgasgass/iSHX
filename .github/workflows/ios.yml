@@ -77,11 +77,28 @@ jobs:
       - name: Build native dependencies
         if: steps.deps.outputs.cache-hit != 'true'
         run: |
-          ./deps/build_lame.sh
-          ./deps/build_ffmpeg.sh
-          ./deps/build_ish.sh
-          ./deps/prepare_alpine_rootfs.sh
-          ./deps/build_rclone_ios.sh
+          mkdir -p build/logs
+          # Each script's output goes to a log; on failure its last lines become
+          # an annotation, which (unlike the raw log) anyone can read through
+          # the API without signing in.
+          step() {
+            local name=$1; shift
+            echo "::group::$name"
+            if ! "$@" > "build/logs/$name.log" 2>&1; then
+              tail -n 60 "build/logs/$name.log"
+              echo "::endgroup::"
+              msg=$(tail -n 40 "build/logs/$name.log" | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              echo "::error title=$name failed::$msg"
+              exit 1
+            fi
+            tail -n 5 "build/logs/$name.log"
+            echo "::endgroup::"
+          }
+          step lame ./deps/build_lame.sh
+          step ffmpeg ./deps/build_ffmpeg.sh
+          step ish ./deps/build_ish.sh
+          step rootfs ./deps/prepare_alpine_rootfs.sh
+          step rclone ./deps/build_rclone_ios.sh
 
       - name: Apply the iSHX kernel patches (cached libraries were built with them)
         run: |
@@ -95,13 +112,20 @@ jobs:
 
       - name: Build (Release, unsigned)
         run: |
-          set -o pipefail
+          mkdir -p build
           xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis \
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath build/dd \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee build/xcodebuild.log | grep -E "error:|warning: .*ISHX|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/dd/Build/Products/Release-iphoneos/Minis.app
+            build > build/xcodebuild.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build/xcodebuild.log | head -100 || true
+          if ! grep -q "BUILD SUCCEEDED" build/xcodebuild.log; then
+            grep -E "error:" build/xcodebuild.log | sort -u | head -40 | while IFS= read -r line; do
+              echo "::error title=xcodebuild::$(echo "$line" | sed 's/%/%25/g' | cut -c1-900)"
+            done
+            tail -n 30 build/xcodebuild.log
+            exit 1
+          fi
 
       - name: Package
         run: |
@@ -154,7 +178,9 @@ jobs:
         if: failure()
         with:
           name: xcodebuild-log
-          path: build/xcodebuild.log
+          path: |
+            build/xcodebuild.log
+            build/logs
 
       - name: Publish release
         if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
