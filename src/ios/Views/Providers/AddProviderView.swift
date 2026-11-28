@@ -283,6 +283,7 @@ struct AddProviderView: View {
         List {
             steppedContent
         }
+        .ishxScreen()
         .animation(.spring(response: 0.35, dampingFraction: 0.88), value: currentStep)
         .navigationTitle(navigationTitle)
         .navigationBarTitleDisplayMode(.inline)

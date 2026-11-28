@@ -107,6 +107,7 @@ struct SkillsManagementView: View {
                 for id in ids { store.deleteSkill(id) }
             }
         }
+        .ishxScreen()
         .navigationTitle("Skills")
         .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text(AppLocalized("Search skills")))
@@ -316,6 +317,7 @@ private struct ImportSkillSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle(AppLocalized("Import Skill"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -714,6 +716,7 @@ private struct SkillDetailView: View {
                 Text(AppLocalized("Skill not found.")).foregroundStyle(.secondary)
             }
         }
+        .ishxScreen()
         .navigationTitle(skill?.name ?? "Skill")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

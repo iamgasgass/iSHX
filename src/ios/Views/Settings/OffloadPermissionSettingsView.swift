@@ -72,6 +72,7 @@ struct OffloadPermissionSettingsView: View {
                 Button("OK") {}
             }
         }
+        .ishxScreen()
         .navigationTitle("Permissions")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

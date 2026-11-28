@@ -72,6 +72,7 @@ struct QuotaDetailSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             .refreshable { await refresh() }
             .sheet(item: $consoleURL) { url in
                 MinisLinkPreviewView(url: url, browserPool: nil)

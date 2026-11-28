@@ -108,6 +108,7 @@ struct SoulSettingsView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle(AppLocalized("Soul"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

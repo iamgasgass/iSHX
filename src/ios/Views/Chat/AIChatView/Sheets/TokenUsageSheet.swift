@@ -79,6 +79,7 @@ struct TokenUsageSheet: View {
                     StatRow(label: "Total Loops", value: "\(s.loopCount)", icon: "repeat")
                 }
             }
+            .ishxScreen()
             .navigationTitle("Session Token Usage")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

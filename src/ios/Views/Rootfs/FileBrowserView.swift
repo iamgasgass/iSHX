@@ -140,6 +140,7 @@ struct FileBrowserView: View {
                             )
                         }
                     }
+                    .ishxScreen()
                     .listStyle(.plain)
                     .onAppear { locateHighlightTarget(proxy: proxy) }
                     .onChange(of: viewModel.items.map(\.name)) { _ in
@@ -724,6 +725,7 @@ private struct FileInfoView: View {
                 }
             }
         }
+        .ishxScreen()
     }
 }
 
@@ -1656,6 +1658,7 @@ private struct DirectoryPickerView: View {
                         }
                     }
                 }
+                .ishxScreen()
                 .listStyle(.plain)
             }
         }

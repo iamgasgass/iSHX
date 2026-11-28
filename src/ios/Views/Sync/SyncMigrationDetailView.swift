@@ -423,6 +423,7 @@ struct SyncMigrationDetailView: View {
             // deleting whole zones they no longer need.
             iCloudZonesSection
         }
+        .ishxScreen()
         .confirmationDialog("Request Migration", isPresented: $showRequestMigrationConfirm, titleVisibility: .visible) {
             Button("Start Migration") {
                 if #available(iOS 17.0, *) {
@@ -1148,6 +1149,7 @@ private struct PauseSyncSheet: View {
                     Text("Pending changes are preserved locally and pushed once the pause ends.")
                 }
             }
+            .ishxScreen()
             .navigationTitle("Pause iCloud Sync")
 #if !os(macOS)
             .navigationBarTitleDisplayMode(.inline)

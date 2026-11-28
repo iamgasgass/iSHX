@@ -58,6 +58,7 @@ struct MCPJSONImportSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle(Text("Import JSON"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -77,6 +77,7 @@ struct ConfigAuditDetailView: View {
                 }
             }
         }
+        .ishxScreen()
         .listStyle(.insetGrouped)
         .navigationTitle("Change Details")
         .navigationBarTitleDisplayMode(.inline)

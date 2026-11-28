@@ -143,6 +143,7 @@ struct SessionSkillsView: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle("Skills in Session")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
@@ -192,6 +193,7 @@ private struct SessionSkillDetailView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle(skill.name)
         .navigationBarTitleDisplayMode(.inline)
     }

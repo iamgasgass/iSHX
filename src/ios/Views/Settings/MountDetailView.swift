@@ -131,6 +131,7 @@ struct MountDetailView: View {
                 unmountSection
             }
         }
+        .ishxScreen()
         .navigationTitle(context.canRename ? AppLocalized("Edit Mount") : AppLocalized("Folder Details"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -170,6 +170,7 @@ struct RootfsManagementView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Rootfs Management")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {

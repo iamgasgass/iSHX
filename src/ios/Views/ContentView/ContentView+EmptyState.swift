@@ -36,10 +36,13 @@ extension ContentView {
 
         return VStack(spacing: 32) {
             Spacer()
-            // App icon / hero
-            Image(systemName: "sparkles")
-                .font(.system(size: 56))
-                .foregroundStyle(.tint)
+            // App icon / hero: iSHX's own icon, as iLoader X shows its own.
+            Image("ISHXLogo")
+                .resizable()
+                .interpolation(.high)
+                .frame(width: 88, height: 88)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: Color.accentColor.opacity(0.45), radius: 18, y: 6)
                 .padding(.bottom, 4)
 
             VStack(spacing: 8) {
@@ -199,10 +202,11 @@ extension ContentView {
                 }
             }
             .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(Color(UIColor.secondarySystemGroupedBackground))
-            )
+            // iSHX: glass cards over the accent backdrop, as in iLoader X.
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .ishxGlass(fallback: .regularMaterial,
+                       in: RoundedRectangle(cornerRadius: 18, style: .continuous),
+                       interactive: !isDone)
         }
         .buttonStyle(.plain)
         .disabled(isDone)

@@ -50,6 +50,7 @@ struct SessionMemoryView: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle("Memories in Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

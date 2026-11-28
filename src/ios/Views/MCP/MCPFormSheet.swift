@@ -119,6 +119,7 @@ struct MCPFormSheet: View {
                         .lineLimit(1...4)
                 }
             }
+            .ishxScreen()
             .navigationTitle(Text(isEditing ? "Edit Server" : "Add Server"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

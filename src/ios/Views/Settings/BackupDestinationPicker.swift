@@ -45,6 +45,7 @@ struct BackupDestinationPicker: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle("Backup Destination")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

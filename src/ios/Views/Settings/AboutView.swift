@@ -141,6 +141,7 @@ struct AboutView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
     }

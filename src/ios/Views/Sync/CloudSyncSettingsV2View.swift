@@ -153,6 +153,7 @@ struct CloudSyncSettingsV2View: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("iCloud Sync")
 #if !os(macOS)
         .navigationBarTitleDisplayMode(.inline)

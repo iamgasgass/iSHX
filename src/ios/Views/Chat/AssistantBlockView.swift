@@ -1352,6 +1352,7 @@ struct ThinkingLevelSheetView: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle(AppLocalized("Thinking Intensity"))
             .navigationBarTitleDisplayMode(.inline)
         }

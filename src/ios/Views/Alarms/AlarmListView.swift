@@ -259,6 +259,7 @@ struct AlarmListView: View {
                             }
                         }
                     }
+                    .ishxScreen()
                     .listStyle(.insetGrouped)
                 }
             }

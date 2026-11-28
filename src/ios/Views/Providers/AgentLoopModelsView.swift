@@ -260,6 +260,7 @@ struct AddAgentLoopGroupsSheet: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Add Groups")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

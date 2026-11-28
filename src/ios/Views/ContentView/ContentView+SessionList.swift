@@ -276,6 +276,7 @@ extension ContentView {
             }
 
         }
+        .ishxScreen()
         .listStyle(.plain)
         #if DEBUG
         // TEMPORARY scroll-phase markers to bracket the jitter window in the
@@ -370,6 +371,7 @@ extension ContentView {
             }
 
         }
+        .ishxScreen()
         .listStyle(.plain)
         .navigationSplitViewColumnWidth(min: 340, ideal: 380, max: 500)
         // [T-macos27-liquid-glass-navbar] See MacOS27GlassWorkaround. Applied to

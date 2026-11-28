@@ -380,6 +380,7 @@ struct SettingsSheet: View {
                 }
 
             }
+            .ishxScreen()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

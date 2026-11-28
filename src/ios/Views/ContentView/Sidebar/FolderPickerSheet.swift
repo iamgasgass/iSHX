@@ -263,6 +263,7 @@ struct FolderPickerSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             // Explicitly typed: a bare ternary of two literals infers `String`,
             // which would pick the non-localizing navigationTitle overload and
             // ship the English source text to every locale. As

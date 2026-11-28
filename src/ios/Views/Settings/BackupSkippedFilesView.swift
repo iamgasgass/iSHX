@@ -79,6 +79,7 @@ struct BackupSkippedFilesView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Excluded Files")
         .navigationBarTitleDisplayMode(.inline)
     }

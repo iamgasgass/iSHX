@@ -159,6 +159,7 @@ struct CrashDiagnosticsView: View {
             section("MetricKit Reports", kinds: [.metricKit])
             section("This Run", kinds: [.currentRun])
         }
+        .ishxScreen()
         .navigationTitle("Crash Diagnostics")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { items = CrashDiagnostics.items() }

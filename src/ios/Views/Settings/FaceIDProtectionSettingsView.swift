@@ -134,6 +134,7 @@ struct FaceIDProtectionSettingsView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("\(BiometricAuth.biometryDisplayName) Protection")
         .navigationBarTitleDisplayMode(.inline)
     }

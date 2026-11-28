@@ -352,6 +352,7 @@ struct ModelGroupDetailView: View {
                 }
             }
         }
+        .ishxScreen()
         // [T-ipad-sheet-keyboard-crash] `.immediately`, not `.interactively`:
         // this page lives inside the Settings sheet, where an interactive
         // keyboard drag and the sheet's drag-to-dismiss can share one gesture —

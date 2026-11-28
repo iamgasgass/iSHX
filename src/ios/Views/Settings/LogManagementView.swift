@@ -203,6 +203,7 @@ struct LogManagementView: View {
                 }
             }
         }
+        .ishxScreen()
         .toolbar {
             if !vm.logFiles.isEmpty && tab == "logs" {
                 ToolbarItem(placement: .topBarTrailing) {

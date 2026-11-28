@@ -137,6 +137,7 @@ struct SessionMCPsView: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle("MCPs in Session")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchQuery, placement: .navigationBarDrawer(displayMode: .always),
@@ -240,6 +241,7 @@ private struct SessionMCPDetailView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle(server.id)
         .navigationBarTitleDisplayMode(.inline)
         .task(id: server.id) {

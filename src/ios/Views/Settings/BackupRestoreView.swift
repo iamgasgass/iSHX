@@ -90,6 +90,7 @@ struct BackupRestoreView: View {
                 }
             }
         }
+        .ishxScreen()
         .modifier(StandaloneTitle(title: AppLocalized("Restore"),
                                  active: !embedded))
         .fileImporter(isPresented: $showPicker,
@@ -944,6 +945,7 @@ struct FolderPackageListView: View {
                 }
             }
         }
+        .ishxScreen()
         .refreshable { await reload() }
         .navigationTitle(folder.name)
         .navigationBarTitleDisplayMode(.inline)
@@ -1046,6 +1048,7 @@ struct ServerRestorePickerSheet: View {
                     Text("Add the server your backups were saved to. Servers added here are also available as backup destinations.")
                 }
             }
+            .ishxScreen()
             .navigationTitle("Restore from Server")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -1190,6 +1193,7 @@ struct ServerPackageListView: View {
                     Text("Open folders to browse. Only .minisbak files are shown.")
                 }
             }
+            .ishxScreen()
             .refreshable { await reload() }
         }
         .navigationTitle(remote.name)

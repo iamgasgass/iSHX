@@ -43,6 +43,7 @@ struct SharedFoldersSettingsView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Shared Folders")
         .navigationBarTitleDisplayMode(.inline)
     }

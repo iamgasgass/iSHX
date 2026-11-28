@@ -57,6 +57,7 @@ struct MemoryManagementView: View {
                 deleteFiles(at: offsets)
             }
         }
+        .ishxScreen()
         .navigationTitle("Memory")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

@@ -114,6 +114,7 @@ struct MoveToSessionSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             .searchable(text: $searchText, prompt: AppLocalized("Search chats..."))
             .onChange(of: searchText) { _ in scheduleSearch() }
             .navigationTitle(AppLocalized("Move to…"))

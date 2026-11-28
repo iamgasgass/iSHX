@@ -598,6 +598,7 @@ struct MirrorCategoryDetailView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle(category.displayName)
         .navigationBarTitleDisplayMode(.inline)
     }

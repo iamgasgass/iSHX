@@ -512,6 +512,7 @@ struct AppearanceSettingsView: View {
             }
 
         }
+        .ishxScreen()
         .navigationTitle("Appearance")
         .navigationBarTitleDisplayMode(.inline)
         .background(InteractivePopGestureDisabler())

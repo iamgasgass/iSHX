@@ -57,6 +57,7 @@ struct EnvironmentVariablesView: View {
                 .onDelete(perform: deleteEntries)
             }
         }
+        .ishxScreen()
         .listStyle(.insetGrouped)
         .searchable(text: $searchText, prompt: "Filter by name")
         .navigationTitle("Environment Variables")
@@ -340,6 +341,7 @@ private struct EnvVarFormSheet: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle(mode == .add ? "Add Variable" : "Edit Variable")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

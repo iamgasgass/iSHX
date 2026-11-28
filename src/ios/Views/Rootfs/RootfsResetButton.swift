@@ -219,6 +219,7 @@ struct RootfsResetToolbarItem: ToolbarContent {
                 RootfsResetButton(style: .normal)
             }
         }
+        .ishxScreen()
         .navigationTitle("Normal Style")
     }
 }

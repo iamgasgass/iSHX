@@ -91,6 +91,7 @@ struct SessionEditSheet: View {
                     .disabled(isRegenerating)
                 }
             }
+            .ishxScreen()
             .navigationTitle("Edit Session")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

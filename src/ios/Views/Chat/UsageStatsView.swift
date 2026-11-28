@@ -272,6 +272,7 @@ struct UsageStatsView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Usage")
         .task {
             await vm.load()

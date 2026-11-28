@@ -104,6 +104,7 @@ struct OnboardingModelSelectionView: View {
 
             }
         }
+        .ishxScreen()
         .searchable(text: $searchText, prompt: "Filter models")
         .navigationTitle("Select Models")
         .navigationBarTitleDisplayMode(.inline)

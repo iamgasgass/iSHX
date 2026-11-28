@@ -61,6 +61,7 @@ struct BackupDestinationDetailView: View {
             case .folder(let f): folderSections(f)
             }
         }
+        .ishxScreen()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         // These MUST hang off the Form, not off a Section inside
@@ -649,6 +650,7 @@ struct RcloneFolderBrowser: View {
                 }
 
             }
+            .ishxScreen()
             .backupHUD($errorText)
             .navigationTitle("Backup Folder")
             .navigationBarTitleDisplayMode(.inline)
@@ -821,6 +823,7 @@ struct RcloneConnectionEditor: View {
                     }
                 }
             }
+            .ishxScreen()
             .navigationTitle("Edit Connection")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -115,6 +115,7 @@ struct ProviderInstancesView: View {
                 }
             }
         }
+        .ishxScreen()
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

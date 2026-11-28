@@ -471,6 +471,7 @@ struct BackupSettingsView: View {
                 }
             }
         }
+        .ishxScreen()
         .modifier(StandaloneTitle(title: AppLocalized("Backup"),
                                  active: !embedded))
         .onAppear {

@@ -49,6 +49,7 @@ struct ConfigAuditView: View {
                 }
             }
         }
+        .ishxScreen()
         .listStyle(.insetGrouped)
         .onAppear { reload() }
         .onChange(of: log.revision) { _ in reload() }
