@@ -494,8 +494,9 @@ struct QuickCommandButton: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(isActive ? Color.blue : Color(white: 0.25))
-            .foregroundColor(isActive ? .white : .green)
+            // iSHX: the app's accent colour (AccentColor), not terminal green.
+            .background(isActive ? Color.accentColor : Color(white: 0.25))
+            .foregroundColor(isActive ? .white : .accentColor)
             .cornerRadius(6)
         }
     }

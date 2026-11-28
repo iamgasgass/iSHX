@@ -27,6 +27,9 @@
 #include <sys/sockio.h>
 #include <unistd.h>
 
+// iSH kernel (kernel/uname.c): the guest's hostname, NULL = the device's.
+extern const char *uname_hostname_override;
+
 // Swift (ISHX/Bonjour/PeerBridge.swift).
 extern int ishx_bonjour_main(int argc, char **argv, int stdin_fd, int stdout_fd, int stderr_fd);
 
@@ -457,6 +460,9 @@ static int wasm_handler(int argc, char **argv, int in_fd, int out_fd, int err_fd
 // ============================================================================
 
 void ishx_offloads_register(void) {
+    // `hostname` / `uname -n` in the shell say what the prompt says.
+    uname_hostname_override = "ishx";
+
     if (native_offload_add_handler("minis-bonjour", bonjour_handler) == 0) {
         noff_ensure_guest_stub("/usr/local/bin/minis-bonjour");
     } else {

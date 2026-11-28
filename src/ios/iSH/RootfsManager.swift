@@ -174,6 +174,7 @@ class RootfsManager {
 
         guard !isInstalled else {
             logger.info("[Rootfs] already installed (\(currentArch)) at \(rootfsPath.path)")
+            applyISHXBranding()
             return
         }
 
@@ -210,7 +211,39 @@ class RootfsManager {
         // Flag fresh install so first-boot tasks (e.g. mirror auto-detect) can trigger.
         UserDefaults.standard.set(true, forKey: "rootfs.freshInstall")
 
+        applyISHXBranding()
         logger.info("[Rootfs] installation complete (\(currentArch)) at \(rootfsPath.path)")
+    }
+
+    /// iSHX: the bundled Alpine rootfs is Open Minis's, whose /etc/profile sets
+    /// the prompt to `root@minis` and whose /etc/motd says MinisApp. Rewrite
+    /// both in place (the files are already in the fakefs database, so only
+    /// their contents change). Idempotent; a user's own prompt is left alone.
+    private func applyISHXBranding() {
+        let profile = dataPath.appendingPathComponent("etc/profile")
+        if var text = try? String(contentsOf: profile, encoding: .utf8) {
+            let original = text
+            text = text.replacingOccurrences(of: "export PS1='\\u@minis:\\w\\$ '",
+                                             with: "export PS1='\\u@ishx:\\w\\$ '")
+            text = text.replacingOccurrences(of: "# MinisApp iSH Configuration", with: "# iSHX shell configuration")
+            if text != original { try? text.write(to: profile, atomically: false, encoding: .utf8) }
+        }
+        let motd = dataPath.appendingPathComponent("etc/motd")
+        if let text = try? String(contentsOf: motd, encoding: .utf8), text.contains("MinisApp") {
+            let banner = """
+
+              _ ____  _   ___  __
+             (_) ___|| | | \\ \\/ /
+             | \\___ \\| |_| |\\  /
+             | |___) |  _  |/  \\
+             |_|____/|_| |_/_/\\_\\
+
+             Welcome to iSHX
+             Alpine Linux aarch64 on iSH-ARM64
+
+            """
+            try? banner.write(to: motd, atomically: false, encoding: .utf8)
+        }
     }
 
     /// Reset (delete) the rootfs, forcing a fresh install on next launch
