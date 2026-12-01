@@ -14,7 +14,9 @@ name: iSHX iOS
 
 on:
   push:
-    branches: [main, ishx]
+    # Only main: the ishx branch mirrors it, and two builds of one commit
+    # would queue twice for the scarce macOS runners.
+    branches: [main]
     tags: ['v*']
   pull_request:
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
     name: WASM runtime tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: rsw_runtime (rootshell-compatible WASM) against siboot-pair.wasm
         run: CC=clang src/ios/ISHX-Tests/rsw/run.sh
 
@@ -41,7 +43,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 180
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           submodules: recursive
 
@@ -65,7 +67,7 @@ jobs:
       # changed the encoding/json/v2 experiment that tailscale's vendored
       # go-json-experiment builds on ("undefined: json.SkipFunc"), so stay on
       # the version go.mod names rather than Homebrew's newest.
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: deps/rclone-mobile/go.mod
           cache: false
@@ -76,7 +78,7 @@ jobs:
 
       - name: Cache native dependencies
         id: deps
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: |
             deps/libs
@@ -183,14 +185,14 @@ jobs:
           codesign -d --entitlements - out/free/Payload/Minis.app 2>/dev/null | head -20
           ls -la out/*.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: iSHX-ipa
           path: |
             out/iSHX.ipa
             out/iSHX-Full.ipa
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: failure()
         with:
           name: xcodebuild-log
