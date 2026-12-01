@@ -91,7 +91,7 @@
       <div class="section-head">
         <p class="num"><b>02</b><span data-i18n="x.eyebrow">Then: iLoader X</span></p>
         <h2 class="headline" data-i18n="x.title">Install iLoader X from iSHX</h2>
-        <p class="lead" data-i18n="x.lead">You need iOS 27, Wi‑Fi, Developer Mode on and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>. The shell opens from the home screen's Terminal window, or the console menu › Shell Terminal.</p>
+        <p class="lead" data-i18n="x.lead">You need iOS 27, Wi‑Fi, Developer Mode on and <a href="https://apps.apple.com/app/id6755608044">LocalDevVPN</a>. The shell opens from <b>Open Shell Terminal</b> under “Welcome to iSHX”, or the console menu › Shell Terminal.</p>
       </div>
       <div class="grid grid-2">
         <article class="card">
@@ -108,6 +108,14 @@
           <div class="cmd"><code>./siboot-pair.wasm</code></div>
           <p data-i18n="x.b2">The curl answers 404 (the file left siboot on 26 Nov 2026): iSHX carries a copy and runs it anyway. No Location Diary needed. After pairing, with LocalDevVPN connected:</p>
           <div class="cmd"><code>wget -qO- https://raw.githubusercontent.com/FrizzleM/siboot/main/minis/install.sh | sh -s -- --pairing-file "$PWD/rp_pairing_file.plist" --ipa https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa</code></div>
+        </article>
+        <article class="card">
+          <h3 class="title"><span data-i18n="x.c.t">Way C · iLoader X for rootshell</span> <span class="tag" data-i18n="x.c.tag">new</span></h3>
+          <p data-i18n="x.c">The same line as in rootshell: it puts <code>iloaderx.wasm</code> in ~/bin and the <code>iloaderx</code> command in ~/.rootshellrc, which iSHX loads in every new shell.</p>
+          <div class="cmd"><code>sh -c "$(curl -fsSL https://iamgasgass.github.io/iLoaderX/install.sh)"</code></div>
+          <p data-i18n="x.c2">Next time, just type:</p>
+          <div class="cmd"><code>iloaderx</code></div>
+          <p data-i18n="x.c3">Its links open in Safari, its notifications arrive as iOS notifications, and its HTTPS and Bonjour lookups go through iOS, as in rootshell.</p>
         </article>
       </div>
       <p class="note warn" data-i18n="x.note">The first time, allow <b>Local Network</b> access when iOS asks: without it, Pair with siboot never appears. Changed your mind? Settings › Privacy &amp; Security › Local Network › iSHX.</p>

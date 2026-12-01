@@ -2,16 +2,14 @@
 //  ISHXHomeHero.swift
 //  iSHX
 //
-//  The top of the home screen, as on the website: the icon, "Welcome to
-//  iSHX" and the animated macOS Terminal window that opens the shell. Above the
-//  chats it scrolls away with them; with no chats it heads the checklist.
+//  The top of the home screen: the icon, "Welcome to iSHX" and a line whose
+//  "Open Shell Terminal" opens the shell. Above the chats it scrolls away
+//  with them; with no chats it heads the checklist.
 //
 
 import SwiftUI
 
 struct ISHXHomeHero: View {
-    /// The line under the title.
-    var subtitle: LocalizedStringKey = "Your first On-Device Agent is almost ready, or Open Shell Terminal."
     let openTerminal: () -> Void
 
     var body: some View {
@@ -32,15 +30,21 @@ struct ISHXHomeHero: View {
                                            startPoint: .top, endPoint: .bottom))
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
-                    Text(subtitle)
+                    // "Open Shell Terminal" is a link in the accent colour.
+                    Text("Your first On-Device Agent is almost ready, or [Open Shell Terminal](ishx-home://terminal).")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .tint(.accentColor)
                         .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
+                        .environment(\.openURL, OpenURLAction { _ in
+                            openTerminal()
+                            return .handled
+                        })
+                        .accessibilityAction(named: Text("Open Shell Terminal"), openTerminal)
                 }
                 Spacer(minLength: 0)
             }
-            ISHXTerminalWindowCard(open: openTerminal)
         }
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)

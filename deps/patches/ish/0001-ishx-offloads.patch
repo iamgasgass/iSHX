@@ -1,8 +1,16 @@
 diff --git a/kernel/native_offload.c b/kernel/native_offload.c
-index a1d2353..466e4a2 100644
+index a1d2353..60413ae 100644
 --- a/kernel/native_offload.c
 +++ b/kernel/native_offload.c
-@@ -198,6 +198,16 @@ static struct offload_entry *offload_find(const char *guest_path) {
+@@ -35,6 +35,7 @@
+ #include "kernel/fs.h"
+ #include "fs/fd.h"
+ #include "fs/fake-db.h"
++#include "fs/inode.h"   // iSHX: inode_check_orphaned
+ #ifdef ISH_INTERNAL
+ #include "fs/fake.h"
+ #else
+@@ -198,6 +199,16 @@ static struct offload_entry *offload_find(const char *guest_path) {
          if (strcmp(base, offload_entries[i].guest_name) == 0)
              return &offload_entries[i];
      }
@@ -19,11 +27,105 @@ index a1d2353..466e4a2 100644
      return NULL;
  }
  
+@@ -389,6 +400,82 @@ bool native_offload_forward_signal(struct task *task, int sig) {
+     return false;
+ }
+ 
++// --- iSHX: bookkeeping for files a handler changes while it runs ---
++
++static void note_one(struct fakefs_db *fs, const char *path, bool is_dir, uid_t uid, gid_t gid) {
++    if (path_get_inode(fs, path) != 0)
++        return;
++    struct ish_stat st = {
++        .mode = is_dir ? (S_IFDIR | 0755) : (S_IFREG | 0644),
++        .uid = uid,
++        .gid = gid,
++        .rdev = 0,
++    };
++    path_create(fs, path, &st);
++}
++
++void native_offload_note_created(const char *guest_path, bool is_dir, uid_t uid, gid_t gid) {
++    if (!g_fakefs_mount || !guest_path || guest_path[0] != '/')
++        return;
++    struct fakefs_db *fs = &g_fakefs_mount->fakefs;
++    char path[MAX_PATH];
++    snprintf(path, sizeof(path), "%s", guest_path);
++    size_t len = strlen(path);
++    while (len > 1 && path[len - 1] == '/')
++        path[--len] = '\0';
++    db_begin_write(fs);
++    // Folders above it first, so the guest can walk down to it.
++    for (char *s = strchr(path + 1, '/'); s; s = strchr(s + 1, '/')) {
++        *s = '\0';
++        note_one(fs, path, true, uid, gid);
++        *s = '/';
++    }
++    note_one(fs, path, is_dir, uid, gid);
++    db_commit(fs);
++}
++
++void native_offload_note_removed(const char *guest_path) {
++    if (!g_fakefs_mount || !guest_path || guest_path[0] != '/')
++        return;
++    struct fakefs_db *fs = &g_fakefs_mount->fakefs;
++    db_begin_write(fs);
++    if (path_get_inode(fs, guest_path) == 0) {
++        db_commit(fs);
++        return;
++    }
++    ino_t ino = path_unlink(fs, guest_path);
++    db_commit(fs);
++    inode_check_orphaned(g_fakefs_mount, ino);
++}
++
++void native_offload_note_renamed(const char *src, const char *dst, uid_t uid, gid_t gid) {
++    if (!g_fakefs_mount || !src || !dst || src[0] != '/' || dst[0] != '/')
++        return;
++    struct fakefs_db *fs = &g_fakefs_mount->fakefs;
++    db_begin_write(fs);
++    inode_t src_ino = path_get_inode(fs, src);
++    if (src_ino == 0) {
++        db_commit(fs);
++        struct stat hs;
++        char host[PATH_MAX];
++        bool is_dir = build_host_path_for_guest(dst, host, sizeof(host)) && stat(host, &hs) == 0 && S_ISDIR(hs.st_mode);
++        native_offload_note_created(dst, is_dir, uid, gid);
++        return;
++    }
++    inode_t replaced = path_get_inode(fs, dst);
++    path_rename(fs, src, dst);
++    if (replaced != 0 && replaced != src_ino)
++        inode_note_orphan(fs, replaced);
++    db_commit(fs);
++    if (replaced != 0 && replaced != src_ino)
++        inode_check_orphaned(g_fakefs_mount, replaced);
++}
++
++void native_offload_current_ids(uid_t *uid, gid_t *gid) {
++    *uid = current ? current->euid : 0;
++    *gid = current ? current->egid : 0;
++}
++
+ // --- Post-exec: scan for new files and register in fakefs DB ---
+ // Since the dylib redirects all paths transparently, we don't know exactly
+ // which files were created. We scan directories mentioned in argv for any
+@@ -497,6 +584,10 @@ static void register_new_files(size_t argc, const char *packed_argv) {
+     }
+ }
+ 
++const char *native_offload_guest_cwd(void) {
++    return get_guest_cwd();
++}
++
+ // --- CWD resolution ---
+ 
+ static char *get_host_cwd(void) {
 diff --git a/kernel/native_offload.h b/kernel/native_offload.h
-index dc34890..2cc9268 100644
+index dc34890..8380b50 100644
 --- a/kernel/native_offload.h
 +++ b/kernel/native_offload.h
-@@ -48,7 +48,9 @@ struct task;
+@@ -48,7 +48,30 @@ struct task;
  //
  // ============================================================================
  
@@ -31,6 +133,27 @@ index dc34890..2cc9268 100644
 +// iSHX: 64. Open Minis registers ~30 offloads; iSHX adds minis-bonjour,
 +// ifconfig and the rootshell-compatible WASM runner (`*.wasm`).
 +#define NATIVE_OFFLOAD_MAX 64
++
++// iSHX: fakefs bookkeeping for a handler that changes the guest's files on
++// the host while it runs (the WASM runtime: its program creates, removes and
++// renames files under the fakefs root, and another guest tab may look for
++// them meanwhile). Guest paths are absolute. Safe from any thread: they
++// take the fakefs lock and never read `current`.
++#include <stdbool.h>
++#include <sys/types.h>
++/// The calling task's working directory as a guest path; NULL off a guest
++/// thread. Copy it: the buffer is reused.
++const char *native_offload_guest_cwd(void);
++/// The host made `guest_path` (and possibly folders above it): give each one
++/// that has no fakefs entry yet one, owned by uid/gid.
++void native_offload_note_created(const char *guest_path, bool is_dir, uid_t uid, gid_t gid);
++/// The host removed `guest_path`: drop its entry.
++void native_offload_note_removed(const char *guest_path);
++/// The host renamed `src` to `dst`: move the entry (and give `dst` one if
++/// `src` had none).
++void native_offload_note_renamed(const char *src, const char *dst, uid_t uid, gid_t gid);
++/// The calling task's effective uid and gid (handler thread only).
++void native_offload_current_ids(uid_t *uid, gid_t *gid);
  
  // Handler function signature. Called in-process on the guest thread.
  // Receives translated argv (guest absolute paths → host paths) and

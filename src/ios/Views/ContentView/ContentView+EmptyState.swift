@@ -46,7 +46,7 @@ extension ContentView {
         return VStack(spacing: 22) {
             Spacer()
             // iSHX: the same hero as the top of the home list and the website:
-            // icon, "Welcome to iSHX" and the animated Terminal window.
+            // icon, "Welcome to iSHX" and the Open Shell Terminal link.
             ISHXHomeHero {
                 showTerminal = true
             }

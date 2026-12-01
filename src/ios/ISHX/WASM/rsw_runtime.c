@@ -196,6 +196,11 @@ static void write_all_fd(int fd, const void *buf, size_t len) {
     }
 }
 
+static void fs_note(rsw_state *st, char kind, const char *a, const char *b, int is_dir) {
+    const rsw_host *h = st->o->host;
+    if (h && h->fs_changed) h->fs_changed(h->ctx, kind, a, b, is_dir);
+}
+
 static int fd_alloc(rsw_state *st) {
     for (int i = 3; i < RSW_MAX_FDS; i++)
         if (st->fds[i].kind == FD_FREE) return i;
@@ -887,11 +892,17 @@ m3ApiRawFunction(w_path_open) {
     if (fdflags & 4) flags |= O_NONBLOCK;
     if (!(dirflags & 1)) flags |= O_NOFOLLOW; // lookupflags.symlink_follow
 
+    bool existed = true;
+    if (flags & O_CREAT) {
+        struct stat pre;
+        existed = fstatat(CTX->o->root_dirfd, REL(rel), &pre, AT_SYMLINK_NOFOLLOW) == 0;
+    }
     int hfd = openat(CTX->o->root_dirfd, REL(rel), flags, 0644);
     if (hfd < 0 && errno == EISDIR && !want_dir && !w) {
         hfd = openat(CTX->o->root_dirfd, REL(rel), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     }
     if (hfd < 0) m3ApiReturn(wasi_errno(errno));
+    if (!existed) fs_note(CTX, 'c', rel, NULL, 0);
     struct stat s;
     if (fstat(hfd, &s) != 0) { int er = errno; close(hfd); m3ApiReturn(wasi_errno(er)); }
     int slot = fd_alloc(CTX);
@@ -948,7 +959,10 @@ static int path1(rsw_state *st, int32_t dirfd, const char *path, uint32_t len, p
     int e = sandbox_path(st, dirfd, path, len, rel, sizeof(rel));
     if (e) return e;
     if (!rel[0]) return W_ACCES; // never the root itself
-    return fn(st->o->root_dirfd, rel) == 0 ? W_SUCCESS : wasi_errno(errno);
+    if (fn(st->o->root_dirfd, rel) != 0) return wasi_errno(errno);
+    if (fn == op_mkdir) fs_note(st, 'c', rel, NULL, 1);
+    else fs_note(st, 'r', rel, NULL, fn == op_rmdir);
+    return W_SUCCESS;
 }
 
 m3ApiRawFunction(w_path_create_directory) {
@@ -993,6 +1007,7 @@ m3ApiRawFunction(w_path_rename) {
     if (e) m3ApiReturn(e);
     if (!a[0] || !b[0]) m3ApiReturn(W_ACCES);
     if (renameat(CTX->o->root_dirfd, a, CTX->o->root_dirfd, b) != 0) m3ApiReturn(wasi_errno(errno));
+    fs_note(CTX, 'm', a, b, 0);
     m3ApiReturn(W_SUCCESS);
 }
 
@@ -1821,8 +1836,59 @@ m3ApiRawFunction(r_resolve_v6) {
     m3ApiReturn(resolve(host, host_len, AF_INET6, out, out_max, count_out, _mem));
 }
 
-// TLS and Bonjour browsing are rootshell's Network.framework extras; iSHX's
-// shell has curl and minis-bonjour for those, so a program asking gets ENOSYS.
+// TLS: the host opens the TLS connection (system trust store, SNI) and hands
+// back a local socket carrying the plaintext; the program's fd then sends and
+// receives on that, so send/recv/close need nothing new.
+m3ApiRawFunction(r_tls_connect_host) {
+    m3ApiReturnType(int32_t)
+    m3ApiGetArg(int32_t, fd)
+    m3ApiGetArgMem(const char *, host)
+    m3ApiGetArg(int32_t, host_len)
+    m3ApiGetArg(int32_t, port)
+    CHECK(host, (uint32_t)host_len);
+    rsw_state *st = CTX;
+    rsw_socket *k = sock_get(st, fd);
+    if (!k) m3ApiReturn(R_EBADF);
+    if (k->type != SOCK_STREAM) m3ApiReturn(R_EINVAL);
+    const rsw_host *h = st->o->host;
+    if (!h || !h->tls_connect) m3ApiReturn(R_ENOSYS);
+    char name[256];
+    if (host_len <= 0 || host_len >= (int32_t)sizeof(name)) m3ApiReturn(R_EINVAL);
+    memcpy(name, host, (size_t)host_len);
+    name[host_len] = '\0';
+    int code = R_EIO;
+    int nfd = h->tls_connect(h->ctx, name, (uint16_t)port, &code);
+    if (rsw_aborted(st)) { if (nfd >= 0) close(nfd); m3ApiTrap(rsw_err_stopped); }
+    if (nfd < 0) m3ApiReturn(code ? code : R_EIO);
+    close(k->host_fd);
+    k->host_fd = nfd;
+    m3ApiReturn(RS_OK);
+}
+
+m3ApiRawFunction(r_bonjour_lookup) {
+    m3ApiReturnType(int32_t)
+    m3ApiGetArgMem(const char *, type)
+    m3ApiGetArg(int32_t, type_len)
+    m3ApiGetArg(uint32_t, timeout_ms)
+    m3ApiGetArgMem(char *, out)
+    m3ApiGetArg(int32_t, out_max)
+    m3ApiGetArgMem(uint32_t *, out_len)
+    CHECK(type, (uint32_t)type_len); CHECK(out, (uint32_t)out_max); CHECK(out_len, 4);
+    const rsw_host *h = CTX->o->host;
+    if (!h || !h->bonjour_lookup) m3ApiReturn(R_ENOSYS);
+    char t[128];
+    if (type_len <= 0 || type_len >= (int32_t)sizeof(t)) m3ApiReturn(R_EINVAL);
+    memcpy(t, type, (size_t)type_len);
+    t[type_len] = '\0';
+    if (timeout_ms > 60000) timeout_ms = 60000;
+    size_t len = 0;
+    int e = h->bonjour_lookup(h->ctx, t, timeout_ms, out, (size_t)out_max, &len);
+    m3ApiWriteMem32(out_len, (uint32_t)len);
+    m3ApiReturn(e);
+}
+
+// Binding to an interface by name is a Network.framework extra rootshell
+// has and this runtime doesn't.
 m3ApiRawFunction(r_nosys) {
     m3ApiReturnType(int32_t)
     m3ApiReturn(R_ENOSYS);
@@ -1868,6 +1934,30 @@ static void osc_dispatch(rsw_state *st, char *s, size_t n) {
         char *body = strchr(title, ';');
         if (body) *body++ = '\0';
         if (h && h->notify) h->notify(h->ctx, title, body ? body : "");
+        return;
+    }
+    if (strncmp(s, "1337;OpenURL=", 13) == 0) {
+        // iTerm2's form: OpenURL=:<base64 URL> (the part before ':' is options).
+        char *data = strchr(s + 13, ':');
+        data = data ? data + 1 : s + 13;
+        size_t len = strlen(data);
+        char *url = malloc(len * 3 / 4 + 4);
+        if (!url) return;
+        size_t o = 0;
+        int acc = 0, bits = 0;
+        for (size_t i = 0; i < len; i++) {
+            int v = b64v(data[i]);
+            if (v < 0) continue;
+            acc = (acc << 6) | v;
+            bits += 6;
+            if (bits >= 8) { bits -= 8; url[o++] = (char)((acc >> bits) & 0xFF); }
+        }
+        url[o] = '\0';
+        // As rootshell: http(s) only, nothing else is opened.
+        if (h && h->open_url && (strncmp(url, "https://", 8) == 0 || strncmp(url, "http://", 7) == 0)
+            && !memchr(url, '\0', o))
+            h->open_url(h->ctx, url);
+        free(url);
         return;
     }
     if (strncmp(s, "52;", 3) == 0) {
@@ -1922,6 +2012,7 @@ static void stdout_filtered(rsw_state *st, const uint8_t *p, size_t n) {
             bool end = c == 0x07 || (st->osc_state == 3 && c == '\\');
             if (end) {
                 bool ours = (st->osc_len >= 11 && strncmp(st->osc_buf, "777;notify;", 11) == 0)
+                         || (st->osc_len >= 13 && strncmp(st->osc_buf, "1337;OpenURL=", 13) == 0)
                          || (st->osc_len >= 3 && strncmp(st->osc_buf, "52;", 3) == 0);
                 if (ours) {
                     osc_dispatch(st, st->osc_buf, st->osc_len);
@@ -2027,9 +2118,9 @@ static const rsw_import socket_imports[] = {
     { "rootshell_socket_sendto_host", "i(i*i*ii*)", &r_sendto_host },
     { "rootshell_socket_resolve_v4", "i(*i*i*)", &r_resolve_v4 },
     { "rootshell_socket_resolve_v6", "i(*i*i*)", &r_resolve_v6 },
-    { "rootshell_socket_tls_connect_host", "i(i*ii)", &r_nosys },
+    { "rootshell_socket_tls_connect_host", "i(i*ii)", &r_tls_connect_host },
     { "rootshell_socket_bind_host", "i(i*ii)", &r_nosys },
-    { "rootshell_socket_bonjour_lookup", "i(*ii*i*)", &r_nosys },
+    { "rootshell_socket_bonjour_lookup", "i(*ii*i*)", &r_bonjour_lookup },
 };
 
 static const rsw_import terminal_imports[] = {

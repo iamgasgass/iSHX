@@ -226,6 +226,19 @@ class RootfsManager {
             text = text.replacingOccurrences(of: "export PS1='\\u@minis:\\w\\$ '",
                                              with: "export PS1='\\u@ishx:\\w\\$ '")
             text = text.replacingOccurrences(of: "# MinisApp iSH Configuration", with: "# iSHX shell configuration")
+            // rootshell compatibility: programs in ~/bin (iloaderx.wasm) and
+            // the functions rootshell programs install in ~/.rootshellrc
+            // (`iloaderx`) work in every new shell, as in rootshell.
+            if !text.contains("# >>> iSHX rootshell >>>") {
+                if !text.hasSuffix("\n") { text += "\n" }
+                text += """
+                # >>> iSHX rootshell >>>
+                case ":$PATH:" in *":$HOME/bin:"*) ;; *) export PATH="$HOME/bin:$PATH" ;; esac
+                [ -f "$HOME/.rootshellrc" ] && . "$HOME/.rootshellrc"
+                # <<< iSHX rootshell <<<
+
+                """
+            }
             if text != original { try? text.write(to: profile, atomically: false, encoding: .utf8) }
         }
         let motd = dataPath.appendingPathComponent("etc/motd")

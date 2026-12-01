@@ -48,6 +48,30 @@ typedef struct rsw_host {
 
     /// OSC 52 `c;<base64>`: put the decoded text on the clipboard.
     void (*copy)(void *ctx, const char *text, size_t len);
+
+    /// OSC 1337 `OpenURL=:<base64>` (iTerm2's, which rootshell honours):
+    /// open an http(s) link with iOS, in Safari. Other schemes never reach it.
+    void (*open_url)(void *ctx, const char *url);
+
+    /// rootshell_socket_tls_connect_host: a TLS connection to host:port,
+    /// verified against the system's trust store, SNI = host. Returns a
+    /// local stream socket that carries the plaintext both ways (the host
+    /// pumps it to the TLS connection), or -1 with `*rs_errno` set to one
+    /// of rootshell's errno values (14 refused, 73 timed out, 44 no such
+    /// host, 29 anything else).
+    int (*tls_connect)(void *ctx, const char *host, uint16_t port, int *rs_errno);
+
+    /// rootshell_socket_bonjour_lookup: browse local. for `type`, resolve
+    /// every instance, and write one line per instance,
+    /// "<name>\t<host>\t<port>\t<addr>,<addr>...\n", whole lines only.
+    /// Returns rootshell's errno (0, 2 EACCES, 42 ENOBUFS, 73 ETIMEDOUT).
+    int (*bonjour_lookup)(void *ctx, const char *type, uint32_t timeout_ms,
+                          char *out, size_t out_max, size_t *out_len);
+
+    /// The program created (kind 'c'), removed ('r') or renamed ('m', from
+    /// `path` to `path2`) something under the sandbox root. Paths are
+    /// relative to the root. iSHX keeps the guest's file list in step.
+    void (*fs_changed)(void *ctx, char kind, const char *path, const char *path2, int is_dir);
 } rsw_host;
 
 typedef struct rsw_options {

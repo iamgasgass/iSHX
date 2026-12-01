@@ -22,6 +22,8 @@
 #include <net/if.h>
 #include <netinet/in.h>
 #include <stdatomic.h>
+#include <sys/select.h>
+#include <sys/time.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
 #include <sys/sockio.h>
@@ -30,8 +32,9 @@
 // iSH kernel (kernel/uname.c): the guest's hostname, NULL = the device's.
 extern const char *uname_hostname_override;
 
-// Swift (ISHX/Bonjour/PeerBridge.swift).
+// Swift (ISHX/Bonjour/PeerBridge.swift, ISHX/WASM/ISHXTLSBridge.swift).
 extern int ishx_bonjour_main(int argc, char **argv, int stdin_fd, int stdout_fd, int stderr_fd);
+extern int ishx_tls_connect(const char *host, uint16_t port, int *rs_errno);
 
 static NSString *const ISHX_ILOADERX_IPA =
     @"https://github.com/iamgasgass/iLoaderX/releases/latest/download/iLoaderX.ipa";
@@ -317,10 +320,239 @@ static void ishx_wasm_copy(void *ctx, const char *text, size_t len) {
     dispatch_async(dispatch_get_main_queue(), ^{ [UIPasteboard generalPasteboard].string = s; });
 }
 
+static volatile int ishx_wasm_abort;
+
+// What a run's callbacks need: where the sandbox root is in the guest, and
+// whose files the program makes.
+typedef struct ishx_wasm_ctx {
+    char guest_root[PATH_MAX];
+    uid_t uid;
+    gid_t gid;
+} ishx_wasm_ctx;
+
+static void ishx_guest_join(const ishx_wasm_ctx *c, const char *rel, char *out, size_t len) {
+    if (!rel || !rel[0]) snprintf(out, len, "%s", c->guest_root);
+    else if (strcmp(c->guest_root, "/") == 0) snprintf(out, len, "/%s", rel);
+    else snprintf(out, len, "%s/%s", c->guest_root, rel);
+}
+
+// The program changed files under the root on the host: tell fakefs, so the
+// shell (and another tab running `[ -f ~/.iloaderx/live ]`) sees them.
+static void ishx_wasm_fs_changed(void *ctx, char kind, const char *a, const char *b, int is_dir) {
+    ishx_wasm_ctx *c = ctx;
+    char ga[PATH_MAX], gb[PATH_MAX];
+    ishx_guest_join(c, a, ga, sizeof(ga));
+    switch (kind) {
+    case 'c': native_offload_note_created(ga, is_dir != 0, c->uid, c->gid); break;
+    case 'r': native_offload_note_removed(ga); break;
+    case 'm':
+        ishx_guest_join(c, b, gb, sizeof(gb));
+        native_offload_note_renamed(ga, gb, c->uid, c->gid);
+        break;
+    }
+}
+
+// OSC 1337 OpenURL: http(s) only (the runtime checked), opened by iOS in Safari.
+static void ishx_wasm_open_url(void *ctx, const char *url) {
+    (void)ctx;
+    NSURL *u = [NSURL URLWithString:@(url)];
+    if (!u) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [UIApplication.sharedApplication openURL:u options:@{} completionHandler:nil];
+    });
+}
+
+static int ishx_wasm_tls_connect(void *ctx, const char *host, uint16_t port, int *rs_errno) {
+    (void)ctx;
+    return ishx_tls_connect(host, port, rs_errno);
+}
+
+// rootshell_socket_bonjour_lookup: browse, resolve, look up addresses, all on
+// one shared DNS-SD connection, until every instance has a port and an
+// address and nothing new came for half a second, or the time is up.
+
+typedef struct ishx_bj_inst {
+    char name[256];
+    char host[256];
+    uint32_t ifindex;
+    uint16_t port;
+    bool resolved, resolving;
+    char addrs[1024];
+    DNSServiceRef resolve_ref, addr_ref;
+    void **pair; // callback context, freed with the lookup
+} ishx_bj_inst;
+
+typedef struct ishx_bj {
+    DNSServiceRef conn;
+    char type[128];
+    char domain[64];
+    ishx_bj_inst inst[32];
+    int count;
+    DNSServiceErrorType error;
+    struct timeval last_news;
+} ishx_bj;
+
+static void bj_news(ishx_bj *b) { gettimeofday(&b->last_news, NULL); }
+
+static void bj_addr_cb(DNSServiceRef ref, DNSServiceFlags flags, uint32_t ifindex, DNSServiceErrorType err,
+                       const char *hostname, const struct sockaddr *addr, uint32_t ttl, void *ctx) {
+    (void)ref; (void)hostname; (void)ttl;
+    void **pair = ctx;
+    ishx_bj *b = pair[0];
+    ishx_bj_inst *in = pair[1];
+    if (err != kDNSServiceErr_NoError || !(flags & kDNSServiceFlagsAdd) || !addr) return;
+    char text[INET6_ADDRSTRLEN + IFNAMSIZ + 2] = "";
+    if (addr->sa_family == AF_INET) {
+        inet_ntop(AF_INET, &((const struct sockaddr_in *)addr)->sin_addr, text, sizeof(text));
+    } else if (addr->sa_family == AF_INET6) {
+        const struct sockaddr_in6 *a6 = (const struct sockaddr_in6 *)addr;
+        inet_ntop(AF_INET6, &a6->sin6_addr, text, INET6_ADDRSTRLEN);
+        if (IN6_IS_ADDR_LINKLOCAL(&a6->sin6_addr)) {
+            char ifn[IFNAMSIZ];
+            if (if_indextoname(ifindex, ifn)) {
+                strlcat(text, "%", sizeof(text));
+                strlcat(text, ifn, sizeof(text));
+            }
+        }
+    } else {
+        return;
+    }
+    if (strstr(in->addrs, text)) return;
+    if (in->addrs[0]) strlcat(in->addrs, ",", sizeof(in->addrs));
+    strlcat(in->addrs, text, sizeof(in->addrs));
+    bj_news(b);
+}
+
+static void bj_resolve_cb(DNSServiceRef ref, DNSServiceFlags flags, uint32_t ifindex, DNSServiceErrorType err,
+                          const char *fullname, const char *hosttarget, uint16_t port, uint16_t txt_len,
+                          const unsigned char *txt, void *ctx) {
+    (void)ref; (void)flags; (void)fullname; (void)txt_len; (void)txt;
+    void **pair = ctx;
+    ishx_bj *b = pair[0];
+    ishx_bj_inst *in = pair[1];
+    if (err != kDNSServiceErr_NoError || in->resolved) return;
+    in->resolved = true;
+    in->port = ntohs(port);
+    snprintf(in->host, sizeof(in->host), "%s", hosttarget);
+    bj_news(b);
+    in->addr_ref = b->conn;
+    if (DNSServiceGetAddrInfo(&in->addr_ref, kDNSServiceFlagsShareConnection, ifindex,
+                              kDNSServiceProtocol_IPv4 | kDNSServiceProtocol_IPv6, hosttarget,
+                              bj_addr_cb, ctx) != kDNSServiceErr_NoError) {
+        in->addr_ref = NULL;
+    }
+}
+
+static void bj_browse_cb(DNSServiceRef ref, DNSServiceFlags flags, uint32_t ifindex, DNSServiceErrorType err,
+                         const char *name, const char *type, const char *domain, void *ctx) {
+    (void)ref;
+    ishx_bj *b = ctx;
+    if (err != kDNSServiceErr_NoError) { b->error = err; return; }
+    if (!(flags & kDNSServiceFlagsAdd)) return;
+    for (int i = 0; i < b->count; i++)
+        if (strcmp(b->inst[i].name, name) == 0) return; // seen on another interface
+    if (b->count >= (int)(sizeof(b->inst) / sizeof(b->inst[0]))) return;
+    ishx_bj_inst *in = &b->inst[b->count++];
+    memset(in, 0, sizeof(*in));
+    snprintf(in->name, sizeof(in->name), "%s", name);
+    in->ifindex = ifindex;
+    bj_news(b);
+    // The pair outlives this call: it's freed with the lookup.
+    void **pair = calloc(2, sizeof(void *));
+    if (!pair) return;
+    pair[0] = b; pair[1] = in;
+    in->pair = pair;
+    in->resolving = true;
+    in->resolve_ref = b->conn;
+    if (DNSServiceResolve(&in->resolve_ref, kDNSServiceFlagsShareConnection, ifindex, name, type, domain,
+                          bj_resolve_cb, pair) != kDNSServiceErr_NoError) {
+        in->resolve_ref = NULL;
+        in->resolving = false;
+    }
+    (void)type; (void)domain;
+}
+
+static double bj_ms_since(const struct timeval *t) {
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    return (now.tv_sec - t->tv_sec) * 1000.0 + (now.tv_usec - t->tv_usec) / 1000.0;
+}
+
+static int ishx_wasm_bonjour_lookup(void *ctx, const char *type, uint32_t timeout_ms,
+                                    char *out, size_t out_max, size_t *out_len) {
+    (void)ctx;
+    *out_len = 0;
+    ishx_bj *b = calloc(1, sizeof(*b));
+    if (!b) return 42; // ENOBUFS
+    snprintf(b->type, sizeof(b->type), "%s", type);
+    DNSServiceErrorType e = DNSServiceCreateConnection(&b->conn);
+    DNSServiceRef browse = NULL;
+    if (e == kDNSServiceErr_NoError) {
+        browse = b->conn;
+        e = DNSServiceBrowse(&browse, kDNSServiceFlagsShareConnection, 0, type, "local.", bj_browse_cb, b);
+    }
+    int result = 73; // ETIMEDOUT
+    if (e != kDNSServiceErr_NoError) {
+        result = (e == kDNSServiceErr_PolicyDenied || e == kDNSServiceErr_NoAuth) ? 2 : 29;
+        goto done;
+    }
+    struct timeval start;
+    gettimeofday(&start, NULL);
+    b->last_news = start;
+    int fd = DNSServiceRefSockFD(b->conn);
+    for (;;) {
+        if (ishx_wasm_abort) break;
+        double elapsed = bj_ms_since(&start);
+        if (elapsed >= timeout_ms) break;
+        if (b->error) break;
+        bool complete = b->count > 0;
+        for (int i = 0; i < b->count; i++)
+            if (!b->inst[i].resolved || !b->inst[i].addrs[0]) complete = false;
+        if (complete && bj_ms_since(&b->last_news) >= 500) break;
+        double wait = timeout_ms - elapsed;
+        if (wait > 100) wait = 100;
+        fd_set set;
+        FD_ZERO(&set);
+        FD_SET(fd, &set);
+        struct timeval tv = { 0, (int)(wait * 1000) };
+        int r = select(fd + 1, &set, NULL, NULL, &tv);
+        if (r > 0 && DNSServiceProcessResult(b->conn) != kDNSServiceErr_NoError) break;
+    }
+    if (b->error == kDNSServiceErr_PolicyDenied || b->error == kDNSServiceErr_NoAuth) {
+        result = 2; // EACCES
+        goto done;
+    }
+    {
+        size_t used = 0;
+        int written = 0;
+        for (int i = 0; i < b->count; i++) {
+            ishx_bj_inst *in = &b->inst[i];
+            if (!in->resolved || !in->addrs[0]) continue;
+            char line[1700];
+            int n = snprintf(line, sizeof(line), "%s\t%s\t%u\t%s\n", in->name, in->host, in->port, in->addrs);
+            if (n <= 0 || (size_t)n >= sizeof(line)) continue;
+            if (used + (size_t)n > out_max) {
+                if (!written) { result = 42; goto done; } // ENOBUFS
+                break;
+            }
+            memcpy(out + used, line, (size_t)n);
+            used += (size_t)n;
+            written++;
+        }
+        *out_len = used;
+        result = written ? 0 : 73;
+    }
+done:
+    // Deallocating the shared connection ends every operation on it.
+    if (b->conn) DNSServiceRefDeallocate(b->conn);
+    for (int i = 0; i < b->count; i++) free(b->inst[i].pair);
+    free(b);
+    return result;
+}
+
 // Abort: `kill`/Ctrl-C on the guest task. The callback can't tell runs apart,
 // so it stops every program running; a second program in another tab is rare.
 static _Atomic int ishx_wasm_running;
-static volatile int ishx_wasm_abort;
 
 static bool ishx_wasm_abort_handler(int sig) {
     (void)sig;
@@ -340,7 +572,8 @@ static NSData *ishx_read_program(const char *arg0, bool *bundled, NSString **why
         [candidates addObject:a0];
     } else {
         // Found on $PATH by the shell: look in the usual places.
-        for (NSString *dir in @[ @"/usr/local/sbin", @"/usr/local/bin", @"/usr/sbin", @"/usr/bin", @"/sbin", @"/bin" ]) {
+        // ~/bin first: rootshell's programs live there (`iloaderx.wasm`).
+        for (NSString *dir in @[ @"/root/bin", @"/usr/local/sbin", @"/usr/local/bin", @"/usr/sbin", @"/usr/bin", @"/sbin", @"/bin" ]) {
             NSString *host = noff_resolve_host_path([dir stringByAppendingPathComponent:a0]);
             if (host) [candidates addObject:host];
         }
@@ -414,12 +647,24 @@ static int wasm_handler(int argc, char **argv, int in_fd, int out_fd, int err_fd
              " | sh -s -- --pairing-file \"$PWD/rp_pairing_file.plist\" --ipa %@\n\n",
             ISHX_ILOADERX_IPA];
 
+        // The sandbox root is the working directory, as the guest sees it
+        // (rootshell's root is its home; `iloaderx` runs from ~ too).
+        ishx_wasm_ctx wctx;
+        memset(&wctx, 0, sizeof(wctx));
+        const char *gcwd = native_offload_guest_cwd();
+        snprintf(wctx.guest_root, sizeof(wctx.guest_root), "%s", gcwd ? gcwd : "/root");
+        native_offload_current_ids(&wctx.uid, &wctx.gid);
+
         rsw_host host = {
-            .ctx = NULL,
+            .ctx = &wctx,
             .advertise = ishx_wasm_advertise,
             .withdraw = ishx_wasm_withdraw,
             .notify = ishx_wasm_notify,
             .copy = ishx_wasm_copy,
+            .open_url = ishx_wasm_open_url,
+            .tls_connect = ishx_wasm_tls_connect,
+            .bonjour_lookup = ishx_wasm_bonjour_lookup,
+            .fs_changed = gcwd ? ishx_wasm_fs_changed : NULL,
         };
         rsw_options o = {
             .wasm = program.bytes,
@@ -456,6 +701,58 @@ static int wasm_handler(int argc, char **argv, int in_fd, int out_fd, int err_fd
 }
 
 // ============================================================================
+// curl for rootshell scripts
+// ============================================================================
+
+// Alpine's minirootfs has busybox wget, not curl; rootshell's install lines
+// are `sh -c "$(curl -fsSL …)"`. A small shim in /usr/local/bin covers the
+// options they use. Rewritten when it changes; a curl the user put there
+// themselves (no marker) is left alone.
+static const char ishx_curl_shim[] =
+    "#!/bin/sh\n"
+    "# iSHX curl shim: the `curl -fsSL URL`, `-o FILE` and `-O` that rootshell\n"
+    "# scripts (iLoader X's install.sh) use, on busybox wget. After\n"
+    "# `apk add curl` the real curl answers instead.\n"
+    "[ -x /usr/bin/curl ] && exec /usr/bin/curl \"$@\"\n"
+    "out= remote= url=\n"
+    "while [ $# -gt 0 ]; do\n"
+    "  case \"$1\" in\n"
+    "    -o|--output) out=$2; shift ;;\n"
+    "    -O|--remote-name) remote=1 ;;\n"
+    "    --) shift; url=$1 ;;\n"
+    "    --*) ;;\n"
+    "    -*) a=${1#-}\n"
+    "        while [ -n \"$a\" ]; do\n"
+    "          c=${a%\"${a#?}\"}; a=${a#?}\n"
+    "          case $c in\n"
+    "            O) remote=1 ;;\n"
+    "            o) if [ -n \"$a\" ]; then out=$a; a=; else out=$2; shift; fi ;;\n"
+    "          esac\n"
+    "        done ;;\n"
+    "    *) url=$1 ;;\n"
+    "  esac\n"
+    "  shift\n"
+    "done\n"
+    "[ -n \"$url\" ] || { echo \"curl: no URL specified\" >&2; exit 2; }\n"
+    "if [ -n \"$remote\" ] && [ -z \"$out\" ]; then out=${url%%[?#]*}; out=${out##*/}; fi\n"
+    "if [ -z \"$out\" ] || [ \"$out\" = - ]; then exec wget -q -O - \"$url\"; fi\n"
+    "wget -q -O \"$out\" \"$url\" && exit 0\n"
+    "rm -f \"$out\"\n"
+    "echo \"curl: (22) could not download $url\" >&2\n"
+    "exit 22\n";
+
+static void ishx_install_curl_shim(void) {
+    NSString *host = noff_resolve_host_path(@"/usr/local/bin/curl");
+    if (!host) return;
+    NSString *want = @(ishx_curl_shim);
+    NSString *have = [NSString stringWithContentsOfFile:host encoding:NSUTF8StringEncoding error:nil];
+    if ([have isEqualToString:want]) return;
+    if (have.length && ![have containsString:@"iSHX curl shim"]) return;
+    noff_ensure_guest_stub("/usr/local/bin/curl"); // fakefs entry, mode 0755
+    [want writeToFile:host atomically:NO encoding:NSUTF8StringEncoding error:nil];
+}
+
+// ============================================================================
 // Registration
 // ============================================================================
 
@@ -480,4 +777,5 @@ void ishx_offloads_register(void) {
     } else {
         NSLog(@"iSHX: *.wasm not registered (offload table full)");
     }
+    ishx_install_curl_shim();
 }
